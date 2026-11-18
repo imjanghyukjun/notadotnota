@@ -1,341 +1,250 @@
 'use client'
 
-import { useCallback, useState, useEffect } from 'react'
-import { projects, Project } from '@/lib/projects'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { projects } from '@/lib/projects'
 import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/contact'
-import { IndexOverlay } from '@/components/index-overlay'
-import { AboutOverlay } from '@/components/about-overlay'
-import { HomeCarousel } from '@/components/home-carousel'
-import ProjectDetailPanel from '@/components/project-detail-panel'
 
-type Panel = 'none' | 'photography' | 'design' | 'about'
+/* =========================================================
+   화면 구성
+   - 처음: 화면 중앙에 메뉴 한 줄
+   - #about        소개
+   - #design       그래픽 디자인 목록 (5단부터)
+   - #design/0     그래픽 디자인 상세 (번호 = 목록 순서)
+   - #photo        사진 목록 (6단부터)
+   스타일은 app/site.css
+   ========================================================= */
+
+type View = 'home' | 'about' | 'design' | 'photo' | 'detail'
+
+const design = projects.filter((p) => p.category === 'design')
+const photos = projects.filter((p) => p.category === 'photography')
+
+// projects.ts 에서 cols 를 비워두면 이 순서대로 돌아가며 적용
+const DESIGN_COLS = [2, 3]
+const PHOTO_COLS = [2, 5, 3]
+
+const NOTE = '계속해서 작업-정리-분류-업데이트 됩니다.'
+
+function readHash(): { view: View; index: number } {
+  const [key, sub] = window.location.hash.replace(/^#/, '').split('/')
+  if (key === 'design' && sub !== undefined && design[Number(sub)]) {
+    return { view: 'detail', index: Number(sub) }
+  }
+  if (key === 'about' || key === 'design' || key === 'photo') return { view: key, index: -1 }
+  return { view: 'home', index: -1 }
+}
+
+/* 이미지/영상 — 불러오기 전엔 검은 자리, 불러오면 원본 비율 */
+function Media({ src, alt, eager = false }: { src: string; alt: string; eager?: boolean }) {
+  const markIfDone = useCallback((el: HTMLImageElement | null) => {
+    if (el && el.complete && el.naturalWidth > 0) el.dataset.loaded = '1'
+  }, [])
+
+  if (src.toLowerCase().endsWith('.mp4')) {
+    return <video src={encodeURI(src)} autoPlay muted loop playsInline controls data-loaded="1" />
+  }
+  return (
+    <img
+      ref={markIfDone}
+      src={encodeURI(src)}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onLoad={(e) => {
+        e.currentTarget.dataset.loaded = '1'
+      }}
+    />
+  )
+}
 
 export function Site() {
-  const [panel, setPanel] = useState<Panel>('none')
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [view, setView] = useState<View>('home')
+  const [index, setIndex] = useState(-1)
+  const [grid, setGrid] = useState(false)
+  const lastView = useRef<View>('home')
+  const lineRef = useRef<HTMLSpanElement>(null)
 
-  // 0: 이름, 1: 사진, 2: 그래픽디자인, 3: 4초 휴식 중
-  const [step, setStep] = useState<number>(0)
-  const [isGreen, setIsGreen] = useState<boolean>(false)
-
+  /* ---------- 주소(#) ↔ 화면 ---------- */
   useEffect(() => {
-    let timer: NodeJS.Timeout
+    const sync = () => {
+      const next = readHash()
+      const prev = lastView.current
+      // 목록 ↔ 상세 사이에선 스크롤 위치 유지, 그 외에는 맨 위로
+      const keep = (prev === 'detail' && next.view === 'design') || (prev === 'design' && next.view === 'detail')
+      if (!keep) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+      lastView.current = next.view
+      setView(next.view)
+      setIndex(next.index)
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
 
-    if (panel === 'none' && !selectedProject) {
-      if (step === 0 || step === 1 || step === 2) {
-        setIsGreen(true)
-        timer = setTimeout(() => {
-          setIsGreen(false)
-          timer = setTimeout(() => {
-            if (step < 2) {
-              setStep(prev => prev + 1)
-            } else {
-              setStep(3)
-            }
-          }, 800)
-        }, 800)
-      } else if (step === 3) {
-        timer = setTimeout(() => {
-          setStep(0)
-        }, 4000)
+  /* ---------- 메뉴를 화면 정중앙에 맞추는 계산 ---------- */
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const layout = () => {
+      const line = lineRef.current
+      if (!line) return
+      const vw = root.clientWidth // 스크롤바 제외
+      const vh = window.innerHeight
+      const lh = parseFloat(getComputedStyle(root).getPropertyValue('--jh-lh')) || 20
+      const m = Math.max(16, vw * 0.0266)
+      const narrow = vw <= 760
+
+      root.style.setProperty('--jh-vw', `${vw}px`)
+      root.style.setProperty('--jh-nav-left', `${narrow ? m : Math.round((vw - line.getBoundingClientRect().width) / 2)}px`)
+      root.style.setProperty('--jh-nav-top', `${Math.round((vh - lh) / 2)}px`)
+      root.style.setProperty('--jh-nav-h', `${line.getClientRects().length * lh}px`)
+    }
+    layout()
+    window.addEventListener('resize', layout)
+    document.fonts?.ready.then(layout)
+    return () => window.removeEventListener('resize', layout)
+  }, [])
+
+  /* ---------- 상세 열려 있을 때 뒤 페이지 스크롤 막기 ---------- */
+  useEffect(() => {
+    document.body.style.overflow = view === 'detail' ? 'hidden' : ''
+  }, [view])
+
+  /* ---------- 키보드: ESC 뒤로, G 그리드 ---------- */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.('input, textarea')) return
+      if (e.key === 'Escape') {
+        if (view === 'detail') window.location.hash = 'design'
+        else if (view !== 'home') window.location.hash = ''
       }
+      if (e.key === 'g' || e.key === 'G') setGrid((g) => !g)
     }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view])
 
-    return () => clearTimeout(timer)
-  }, [step, panel, selectedProject])
-
-  const closeAll = useCallback(() => {
-    setPanel('none')
-    setSelectedProject(null)
-  }, [])
-
-  const closeDetail = useCallback(() => {
-    setSelectedProject(null)
-  }, [])
-
-  const selectProject = useCallback((slug: string) => {
-    const found = projects.find((p) => p.slug === slug)
-    if (found) {
-      setSelectedProject(found)
-    }
-  }, [])
-
-  const filteredProjects =
-    panel === 'photography'
-      ? projects.filter((p) => p.category === 'photography')
-      : panel === 'design'
-      ? projects.filter((p) => p.category === 'design')
-      : projects
-
-  const overlayTitle =
-    panel === 'photography'
-      ? { ko: '사진', en: 'Photography' }
-      : { ko: '그래픽 디자인', en: 'Graphic Design' }
-
-  const isDetailView = selectedProject !== null
-
-  const detailCategoryLabel =
-    selectedProject?.category === 'photography' || panel === 'photography'
-      ? { ko: '사진', en: 'Photography' }
-      : { ko: '그래픽 디자인', en: 'Graphic Design' }
-
-  const currentCategoryProjects = selectedProject
-    ? projects.filter(p => p.category === selectedProject.category)
-    : []
-  const selectedProjectIndex = selectedProject
-    ? currentCategoryProjects.findIndex(p => p.slug === selectedProject.slug)
-    : -1
-  
-  const projectPrefix = selectedProject?.category === 'photography' ? 'p' : 'd'
-  const formattedProjectNumber = selectedProject?.number 
-    ? `${projectPrefix}.${selectedProject.number}` 
-    : ''
-
-  const getBlinkStyle = (itemIdx: number) => {
-    const active = (panel === 'none' && !selectedProject && step === itemIdx && isGreen)
-    return {
-      color: active ? 'rgb(0, 255, 0)' : 'inherit',
-      transition: 'color 0.8s ease-in-out',
-    }
-  }
-
-  const getMobileItemStyle = (itemKey: 'about' | 'photography' | 'design', itemIdx: number) => {
-    if (panel === itemKey) {
-      return { color: 'rgb(0, 255, 0)', transition: 'color 0.3s ease' }
-    }
-    if (panel === 'none' && !selectedProject && step === itemIdx && isGreen) {
-      return { color: 'rgb(0, 255, 0)', transition: 'color 0.8s ease-in-out' }
-    }
-    return { color: 'inherit', transition: 'color 0.3s ease' }
-  }
+  const activeKey = view === 'detail' ? 'design' : view
+  const on = (key: string) => (activeKey === key ? 'is-active' : undefined)
+  const project = view === 'detail' ? design[index] : undefined
+  const detailImages = project ? (project.series?.length ? project.series : [project.image]) : []
 
   return (
-    <>
-      <main className="h-svh w-full overflow-hidden md:h-screen relative">
-        <h1 className="sr-only">장혁준 Jang Hyukjun</h1>
-        <HomeCarousel paused={panel !== 'none' || isDetailView} />
+    <div className="jh" data-view={view}>
+      <h1 className="sr-only">장혁준 Jang Hyukjun</h1>
 
-        {/* 2. 인덱스 오버레이 */}
-        <IndexOverlay
-          open={panel === 'photography' || panel === 'design'}
-          projects={filteredProjects}
-          title={overlayTitle}
-          onClose={closeAll}
-          onSelect={selectProject}
-        />
+      {/* ---------- 메뉴 ---------- */}
+      <nav className="jh-nav">
+        <a className="jh-back" href="#" aria-label="처음으로">
+          ←
+        </a>
+        <span className="jh-nav__line" ref={lineRef}>
+          <a href="#about" className={on('about')}>
+            <span lang="ko">장혁준</span> Jang Hyukjun
+          </a>
+          <span className="jh-sep">{' ( '}</span>
+          <a href="#design" className={on('design')}>
+            <span lang="ko">그래픽 디자인</span> Graphic Design
+          </a>
+          <span className="jh-sep">{' ( '}</span>
+          <a href="#photo" className={on('photo')}>
+            <span lang="ko">사진</span> Photography
+          </a>
+          <span className="jh-sep">{' ( '}</span>
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <span className="jh-sep">{' ( '}</span>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            instagram@{INSTAGRAM_HANDLE}
+          </a>
+        </span>
+      </nav>
 
-        {/* 3. 50:50 분할 디테일 오버레이 패널 */}
-        <div
-          className={`fixed inset-0 z-50 bg-white/97 transition-opacity duration-300 ease-out ${
-            isDetailView ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-          }`}
-          aria-hidden={!isDetailView}
-        >
-          {isDetailView && (
-            <>
-              {/* PC 전용 최상단 헤더 */}
-              <header className="hidden md:flex fixed inset-x-0 top-0 z-50 items-start justify-between py-3 px-4 bg-transparent mix-blend-difference text-white leading-snug pointer-events-none">
-                <h2 className="text-[15px] font-normal tracking-normal pointer-events-auto pr-2">
-                  <button 
-                    type="button" 
-                    onClick={closeAll}
-                    className="hover:opacity-50 transition-opacity cursor-pointer inline text-white font-normal"
-                  >
-                    <span lang="ko">장혁준</span> Jang Hyukjun
-                  </button>
-                  {' ( '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const targetCategory = selectedProject?.category || (panel === 'photography' ? 'photography' : 'design')
-                      setSelectedProject(null)
-                      setPanel(targetCategory)
-                    }}
-                    className="hover:opacity-50 transition-opacity cursor-pointer inline text-white font-normal"
-                  >
-                    <span lang="ko">{detailCategoryLabel.ko}</span> {detailCategoryLabel.en}
-                  </button>
-                  {' ( '}
-                  <span>{formattedProjectNumber}</span>
-                </h2>
-                <button 
-                  type="button"
-                  onClick={closeDetail}
-                  className="hover:opacity-50 ml-auto cursor-pointer text-[15px] font-normal leading-snug text-white mix-blend-difference pointer-events-auto shrink-0"
-                >
-                  (Close)
-                </button>
-              </header>
-
-              {/* [모바일 전용] 최상단 헤더 영역 (좌측 제목과 우측 Close 버튼을 하나의 헤더로 묶고 mix-blend-difference 적용) */}
-              <header className="md:hidden fixed inset-x-0 top-0 z-50 flex items-start justify-between py-3 px-2 bg-transparent mix-blend-difference text-white leading-snug pointer-events-none">
-                <div className="pointer-events-auto pr-2 max-w-[calc(100%-70px)] break-all [hyphens:auto] [word-break:break-word]">
-                  {selectedProject.titleKo || selectedProject.title ? (
-                    <p className="font-bold text-[15px] text-white">{selectedProject.titleKo || selectedProject.title}</p>
-                  ) : null}
-                  {selectedProject.year ? (
-                    <p className="text-[15px] text-white">{selectedProject.year}</p>
-                  ) : null}
-                </div>
-                <button 
-                  type="button"
-                  onClick={closeDetail}
-                  className="hover:opacity-50 ml-auto cursor-pointer text-[15px] font-normal leading-snug text-white pointer-events-auto shrink-0"
-                >
-                  (Close)
-                </button>
-              </header>
-
-              {/* 50:50 레이아웃 */}
-              <div className="w-full h-full grid grid-cols-1 md:grid-cols-2">
-                
-                {/* [PC 전용 좌측 50% 영역] */}
-                <div 
-                  className="hidden md:grid w-full h-full overflow-y-auto bg-white grid-cols-2 pt-3 pb-10 text-black leading-snug font-normal cursor-default"
-                  onClick={(e) => {
-                    if (e.target === e.currentTarget) closeDetail()
-                  }}
-                >
-                  <div></div>
-                  <div className="px-4 flex flex-col items-start text-left">
-                    <div className="whitespace-pre-wrap select-text w-full space-y-4">
-                      {selectedProject.titleKo || selectedProject.title ? (
-                        <p className="font-bold text-[15px]">{selectedProject.titleKo || selectedProject.title}</p>
-                      ) : null}
-                      {selectedProject.year ? (
-                        <p className="text-[15px]">{selectedProject.year}</p>
-                      ) : null}
-                      {selectedProject.descriptionKo || selectedProject.description ? (
-                        <p className="text-[15px]">{selectedProject.descriptionKo || selectedProject.description}</p>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                {/* [모바일 전용 스크롤 영역] 고정된 상단 헤더 영역 아래로 내용이 시작되도록 pt-20 및 px-2 여백 적용 */}
-                <div 
-                  className="md:hidden w-full h-full overflow-y-auto bg-white pt-20 pb-20 px-2 cursor-default flex flex-col"
-                  onClick={(e) => {
-                    if (e.target === e.currentTarget) closeDetail()
-                  }}
-                >
-                  {selectedProject.descriptionKo || selectedProject.description ? (
-                    <div className="whitespace-pre-wrap select-text w-full text-black leading-snug font-normal text-left mb-6">
-                      <p className="text-[15px]">{selectedProject.descriptionKo || selectedProject.description}</p>
-                    </div>
-                  ) : null}
-
-                  {/* 모바일 이미지 패널 */}
-                  <div className="w-full">
-                    <ProjectDetailPanel
-                      images={selectedProject.series && selectedProject.series.length > 0 ? selectedProject.series : [selectedProject.image]}
-                      onClose={closeDetail}
-                    />
-                  </div>
-                </div>
-
-                {/* [PC 전용 우측 50% 영역] */}
-                <div className="hidden md:block w-full h-full overflow-y-auto bg-white/97 border-l border-gray-100/50">
-                  <ProjectDetailPanel
-                    images={selectedProject.series && selectedProject.series.length > 0 ? selectedProject.series : [selectedProject.image]}
-                    onClose={closeDetail}
-                  />
-                </div>
-
-              </div>
-            </>
-          )}
+      {/* ---------- 소개 ---------- */}
+      <section className="jh-about" lang="ko">
+        <div className="jh-about__left">
+          <p>그래픽 디자이너 Graphic Designer, 사진가 Photographer</p>
+          <p>
+            촬영 업무를 포함하여 각종 디자인 프로젝트
+            <br />및 협업 기회를 찾고 있습니다.
+          </p>
         </div>
-      </main>
+        <address className="jh-about__right">
+          <p>
+            <a href="tel:+821033152384">(+82) 10-3315-2384</a>
+          </p>
+          <p>
+            <span className="tabular-nums">309-54-77132</span>
+            <br />
+            서울 종로구 종로54길 29-4
+            <br />
+            503, 504
+          </p>
+        </address>
+      </section>
 
-      {/* 4. 메인 메뉴 바 */}
-      {!isDetailView && (
-        <div className="pointer-events-none fixed inset-x-0 top-1/2 z-50 flex -translate-y-1/2 flex-col items-center px-4 text-center text-[15px] leading-snug">
-          {panel === 'none' && (
-            <div className="pointer-events-auto hidden bg-background px-0.5 text-balance md:block font-normal">
-              <button 
-                type="button" 
-                onClick={() => { setSelectedProject(null); setPanel('about'); }} 
-                style={getBlinkStyle(0)}
-                className="cursor-pointer underline underline-offset-4 decoration-1 decoration-transparent hover:decoration-current hover:opacity-70"
-              >
-                <span lang="ko">장혁준</span> Jang Hyukjun
-              </button>{' '}
-              ({' '}
-              <button 
-                type="button" 
-                onClick={() => { setSelectedProject(null); setPanel('photography'); }} 
-                style={getBlinkStyle(1)}
-                className="cursor-pointer underline underline-offset-4 decoration-1 decoration-transparent hover:decoration-current hover:opacity-70"
-              >
-                <span lang="ko">사진</span> Photography
-              </button>{' '}
-              ({' '}
-              <button 
-                type="button" 
-                onClick={() => { setSelectedProject(null); setPanel('design'); }} 
-                style={getBlinkStyle(2)}
-                className="cursor-pointer underline underline-offset-4 decoration-1 decoration-transparent hover:decoration-current hover:opacity-70"
-              >
-                <span lang="ko">그래픽 디자인</span> Graphic Design
-              </button>{' '}
-              ({' '}
-              <a href={`mailto:${EMAIL}`} className="hover:opacity-50 transition-opacity underline underline-offset-4 decoration-transparent hover:decoration-current">
-                {EMAIL}
-              </a>{' '}
-              ({' '}
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:opacity-50 transition-opacity underline underline-offset-4 decoration-transparent hover:decoration-current">
-                instagram@{INSTAGRAM_HANDLE}
+      {/* ---------- 그래픽 디자인 목록 ---------- */}
+      <section className="jh-list jh-list--design">
+        {design.map((p, i) => (
+          <a key={p.slug} href={`#design/${i}`} className={`jh-item jh-w${p.cols ?? DESIGN_COLS[i % DESIGN_COLS.length]}`}>
+            <Media src={p.image} alt={p.title || p.alt} eager={i < 2} />
+          </a>
+        ))}
+        <p className="jh-note">
+          +<br />
+          {NOTE}
+        </p>
+      </section>
+
+      {/* ---------- 사진 목록 ---------- */}
+      <section className="jh-list jh-list--photo">
+        {photos.map((p, i) => (
+          <figure key={p.slug} className={`jh-item jh-w${p.cols ?? PHOTO_COLS[i % PHOTO_COLS.length]}`}>
+            <Media src={p.image} alt={p.alt} eager={i < 2} />
+          </figure>
+        ))}
+        <p className="jh-note">
+          +<br />
+          {NOTE}
+        </p>
+      </section>
+
+      {/* ---------- 그래픽 디자인 상세 ---------- */}
+      <div className="jh-paper" />
+      <section className="jh-detail" aria-hidden={!project}>
+        {project && (
+          <>
+            <div className="jh-detail__text">
+              <a className="jh-back jh-back--static" href="#design" aria-label="목록으로">
+                ←
               </a>
+              {(project.title || project.year) && (
+                <p>
+                  {project.title}
+                  {project.title && project.year && <br />}
+                  {project.year}
+                </p>
+              )}
+              {project.media && <p>{project.media}</p>}
+              {project.text && <p className="jh-pre">{project.text}</p>}
             </div>
-          )}
+            <div className="jh-detail__images" key={project.slug}>
+              {detailImages.map((src, i) => (
+                <div className="jh-media" key={src}>
+                  <Media src={src} alt={`${project.title} ${i + 1}`} eager={i === 0} />
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
 
-          <div className="pointer-events-auto flex items-center justify-center text-[12px] leading-none md:hidden">
-            <div className="inline-block bg-background px-0.5 py-0.5 whitespace-nowrap leading-none text-black">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setSelectedProject(null)
-                  setPanel(prev => prev === 'about' ? 'none' : 'about')
-                }}
-                style={getMobileItemStyle('about', 0)}
-                className="inline cursor-pointer underline underline-offset-4 decoration-1 decoration-transparent hover:decoration-current"
-              >
-                <span lang="ko">장혁준</span> Jang Hyukjun
-              </button>{' '}
-              ({' '}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setSelectedProject(null)
-                  setPanel(prev => prev === 'photography' ? 'none' : 'photography')
-                }}
-                style={getMobileItemStyle('photography', 1)}
-                className="inline cursor-pointer underline underline-offset-4 decoration-1 decoration-transparent hover:decoration-current"
-              >
-                <span lang="ko">사진</span> Photography
-              </button>{' '}
-              ({' '}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setSelectedProject(null)
-                  setPanel(prev => prev === 'design' ? 'none' : 'design')
-                }}
-                style={getMobileItemStyle('design', 2)}
-                className="inline cursor-pointer underline underline-offset-4 decoration-1 decoration-transparent hover:decoration-current"
-              >
-                <span lang="ko">그래픽 디자인</span> Graphic Design
-              </button>
-            </div>
-          </div>
+      {/* ---------- 그리드 확인용 (키보드 G) ---------- */}
+      {grid && (
+        <div className="jh-grid" aria-hidden>
+          {Array.from({ length: 10 }, (_, i) => (
+            <span key={i} />
+          ))}
         </div>
       )}
-
-      <AboutOverlay open={panel === 'about'} onClose={closeAll} />
-    </>
+    </div>
   )
 }

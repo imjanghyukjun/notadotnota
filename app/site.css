@@ -1,0 +1,183 @@
+/* =========================================================
+   janghyukjun — 10단 그리드 (components/site.tsx 용)
+   --jh-vw, --jh-nav-left, --jh-nav-top, --jh-nav-h 는 site.tsx 가 계산합니다.
+   ========================================================= */
+:root {
+  --jh-bg: #e6e6e6;       /* 기본 배경 */
+  --jh-paper: #fdfdfd;    /* 상세 페이지 배경 */
+  --jh-strip: #ffffff;    /* 메뉴 뒤 흰 띠 */
+  --jh-fg: #000000;
+  --jh-mute: #d4d4d4;     /* 비활성 메뉴 */
+  --jh-ghost: #ededed;    /* 상세 페이지에서 물러난 메뉴 */
+
+  --jh-fs: 15px;
+  --jh-lh: 20px;          /* px 로 고정 — 중앙 정렬 계산에 씀 */
+  --jh-fs-small: 11px;
+
+  --jh-vw: 100vw;
+  --jh-m: max(16px, calc(var(--jh-vw) * 0.0266));  /* 바깥 여백 */
+  --jh-g: max(8px, calc(var(--jh-vw) * 0.0078));   /* 단 간격 */
+  --jh-col: calc((var(--jh-vw) - 2 * var(--jh-m) - 9 * var(--jh-g)) / 10);
+  --jh-step: calc(var(--jh-col) + var(--jh-g));
+
+  --jh-nav-left: 0px;
+  --jh-nav-top: 50vh;
+  --jh-nav-h: var(--jh-lh);
+}
+
+html, body { background: var(--jh-bg); }
+
+.jh {
+  color: var(--jh-fg);
+  font-size: var(--jh-fs);
+  line-height: var(--jh-lh);
+}
+.jh p { margin: 0 0 var(--jh-lh); }
+.jh p:last-child { margin-bottom: 0; }
+.jh .jh-pre { white-space: pre-wrap; }
+
+/* 단 너비 */
+.jh-w1 { width: var(--jh-col); }
+.jh-w2 { width: calc(2 * var(--jh-col) + 1 * var(--jh-g)); }
+.jh-w3 { width: calc(3 * var(--jh-col) + 2 * var(--jh-g)); }
+.jh-w4 { width: calc(4 * var(--jh-col) + 3 * var(--jh-g)); }
+.jh-w5 { width: calc(5 * var(--jh-col) + 4 * var(--jh-g)); }
+.jh-w6 { width: calc(6 * var(--jh-col) + 5 * var(--jh-g)); }
+
+/* ---------- 메뉴 ---------- */
+.jh-nav {
+  position: fixed;
+  left: var(--jh-nav-left);
+  top: var(--jh-nav-top);
+  z-index: 20;
+  white-space: nowrap;
+}
+.jh-nav__line {
+  background: var(--jh-strip);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.jh-nav__line > * { color: var(--jh-fg); transition: color .25s; }
+
+.jh:not([data-view="home"]) .jh-nav__line > * { color: var(--jh-mute); }
+.jh:not([data-view="home"]) .jh-nav__line > a.is-active { color: var(--jh-fg); }
+
+@media (hover: hover) {
+  .jh[data-view="home"] .jh-nav__line:hover > * { color: var(--jh-mute); }
+  .jh:not([data-view="detail"]) .jh-nav__line > a:hover { color: var(--jh-fg); }
+}
+
+.jh-back {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  transition: color .25s, opacity .25s;
+}
+.jh-back--static { position: static; display: block; }
+.jh[data-view="home"] .jh-nav .jh-back { opacity: 0; pointer-events: none; }
+
+.jh[data-view="detail"] .jh-nav { pointer-events: none; }
+.jh[data-view="detail"] .jh-nav .jh-back,
+.jh[data-view="detail"] .jh-nav__line > *,
+.jh[data-view="detail"] .jh-nav__line > a.is-active { color: var(--jh-ghost); }
+
+/* ---------- 소개 ---------- */
+.jh-about {
+  display: none;
+  position: fixed;
+  top: calc(var(--jh-nav-top) + var(--jh-nav-h));
+  left: 0;
+  width: 100%;
+  z-index: 10;
+}
+.jh[data-view="about"] .jh-about { display: block; }
+.jh-about address { font-style: normal; }
+.jh-about__left {
+  position: absolute;
+  left: var(--jh-nav-left);
+  width: calc(var(--jh-vw) / 2 - var(--jh-nav-left) - var(--jh-g));
+}
+.jh-about__right {
+  position: absolute;
+  left: calc(var(--jh-m) + 5 * var(--jh-step));   /* 6단 */
+}
+
+/* ---------- 목록 ---------- */
+.jh-list { display: none; padding: var(--jh-m) 0; }
+.jh-list--design { margin-left: calc(var(--jh-m) + 4 * var(--jh-step)); }  /* 5단 */
+.jh-list--photo  { margin-left: calc(var(--jh-m) + 5 * var(--jh-step)); }  /* 6단 */
+.jh[data-view="design"] .jh-list--design,
+.jh[data-view="detail"] .jh-list--design,
+.jh[data-view="photo"]  .jh-list--photo { display: block; }
+
+.jh-item { display: block; margin: 0; }
+.jh-item img, .jh-item video,
+.jh-media img, .jh-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+/* 불러오기 전 자리 — 불러오면 원본 비율 */
+.jh-item img:not([data-loaded]),
+.jh-media img:not([data-loaded]) { aspect-ratio: 3 / 4; }
+
+.jh .jh-note {
+  margin: 10px 0 0;
+  font-size: var(--jh-fs-small);
+  line-height: 1.45;
+}
+
+/* ---------- 상세 ---------- */
+.jh-paper, .jh-detail { display: none; position: fixed; inset: 0; }
+.jh-paper { background: var(--jh-paper); z-index: 15; }       /* 메뉴(20) 아래 */
+.jh-detail { z-index: 30; overflow-y: auto; }                  /* 메뉴 위 */
+.jh[data-view="detail"] .jh-paper,
+.jh[data-view="detail"] .jh-detail { display: block; }
+
+.jh-detail__text {
+  position: absolute;                                          /* 이미지와 함께 스크롤 */
+  left: calc(var(--jh-m) + 1 * var(--jh-step));                /* 2단 */
+  top: calc(var(--jh-nav-top) - var(--jh-lh));                 /* 제목 줄 = 메뉴 줄 */
+  width: calc(4 * var(--jh-col) + 3 * var(--jh-g));            /* 2–5단 */
+  padding-bottom: var(--jh-m);
+}
+.jh-detail__images {
+  margin-left: calc(var(--jh-m) + 5 * var(--jh-step));         /* 6단 */
+  width: calc(4 * var(--jh-col) + 3 * var(--jh-g));            /* 6–9단 */
+  padding: var(--jh-m) 0;
+}
+.jh-media + .jh-media { margin-top: var(--jh-g); }
+
+/* ---------- 그리드 확인용 (G) ---------- */
+.jh-grid {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  display: flex; gap: var(--jh-g); padding: 0 var(--jh-m);
+}
+.jh-grid span {
+  flex: 1;
+  background: rgba(120, 120, 255, .12);
+  border-left: 1px solid rgba(120, 120, 255, .5);
+  border-right: 1px solid rgba(120, 120, 255, .5);
+}
+
+/* ---------- 모바일 (시안 없음 — 임시 배치) ---------- */
+@media (max-width: 760px) {
+  .jh-nav { white-space: normal; width: calc(100vw - 2 * var(--jh-m)); }
+  .jh-about { left: var(--jh-m); width: calc(100vw - 2 * var(--jh-m)); }
+  .jh-about__left, .jh-about__right { position: static; width: auto; }
+  .jh-about__right { margin-top: var(--jh-lh); }
+
+  .jh-list--design, .jh-list--photo { margin-left: var(--jh-m); }
+  .jh-list .jh-w2 { width: calc((100vw - 2 * var(--jh-m)) * .5); }
+  .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
+  .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
+
+  .jh-detail__text {
+    position: static;
+    width: auto;
+    margin: var(--jh-m) var(--jh-m) 0;
+    padding-bottom: 0;
+  }
+  .jh-detail__images { margin: 0 var(--jh-m); width: auto; }
+}

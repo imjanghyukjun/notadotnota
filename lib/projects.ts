@@ -19,6 +19,12 @@ export type Project = {
   alt: string
   maxWidth: number
   aspectRatio: string
+  /** 상세 페이지: 매체 정보 */
+  media: string
+  /** 상세 페이지: 작품 설명 */
+  text: string
+  /** 목록에서 차지할 단 수 (비워두면 자동) */
+  cols?: number
 }
 
 const LAYOUTS: Pick<Project, 'maxWidth' | 'aspectRatio'>[] = [
@@ -36,6 +42,8 @@ type RawItem = {
   year?: string
   mediaKo?: string
   descriptionKo?: string
+  /** 목록에서 차지할 단 수 — 2, 3, 4, 5 … (비워두면 자동) */
+  cols?: number
 }
 
 const rawImageList: RawItem[] = [
@@ -174,6 +182,9 @@ const projectData: Omit<Project, 'maxWidth' | 'aspectRatio'>[] = rawImageList.ma
     image: mainImage,
     series: seriesImages,
     alt: `Project ${numStr}`,
+    media: item.mediaKo || '',
+    text: item.descriptionKo || '',
+    cols: item.cols,
   }
 })
 
