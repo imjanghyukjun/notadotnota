@@ -63,6 +63,7 @@ export function Site() {
   const [grid, setGrid] = useState(false)
   const lastView = useRef<View>('home')
   const lineRef = useRef<HTMLSpanElement>(null)
+  const detailTextRef = useRef<HTMLDivElement>(null)
 
   /* ---------- 주소(#) ↔ 화면 ---------- */
   useEffect(() => {
@@ -103,6 +104,64 @@ export function Site() {
     document.fonts?.ready.then(layout)
     return () => window.removeEventListener('resize', layout)
   }, [])
+
+  /* ---------- 마우스가 메뉴에서 멀어질수록 검정 → 초록(0, 255, 0) ---------- */
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return // 터치 기기는 항상 검정
+    const root = document.documentElement
+    let frame = 0
+    let x = 0
+    let y = 0
+
+    const paint = () => {
+      frame = 0
+      const line = lineRef.current
+      if (!line) return
+      const r = line.getBoundingClientRect()
+      // 메뉴 상자 바깥으로 얼마나 떨어졌는지 (상자 안이면 0)
+      const dx = Math.max(r.left - x, 0, x - r.right)
+      const dy = Math.max(r.top - y, 0, y - r.bottom)
+      const d = Math.hypot(dx, dy)
+      // 화면에서 가장 먼 모서리까지의 거리를 1로 봄
+      const far = Math.hypot(
+        Math.max(r.left, window.innerWidth - r.right),
+        Math.max(r.top, window.innerHeight - r.bottom),
+      )
+      const t = Math.min(d / far, 1)
+      root.style.setProperty('--jh-ink', `rgb(0, ${Math.round(255 * t)}, 0)`)
+    }
+
+    const onMove = (e: PointerEvent) => {
+      x = e.clientX
+      y = e.clientY
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    window.addEventListener('pointermove', onMove)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  /* ---------- 상세: 왼쪽 글은 고정. 제목 줄을 메뉴 줄에 맞추되, 글이 길면 화면 안으로 올림 ---------- */
+  useLayoutEffect(() => {
+    if (view !== 'detail') return
+    const place = () => {
+      const el = detailTextRef.current
+      if (!el) return
+      const root = document.documentElement
+      const cs = getComputedStyle(root)
+      const lh = parseFloat(cs.getPropertyValue('--jh-lh')) || 20
+      const vh = window.innerHeight
+      const m = Math.max(16, root.clientWidth * 0.0266)
+      const ideal = Math.round((vh - lh) / 2) - lh // ← 한 줄 위에 화살표
+      const top = Math.max(m, Math.min(ideal, vh - m - el.scrollHeight))
+      el.style.top = `${top}px`
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [view, index])
 
   /* ---------- 상세 열려 있을 때 뒤 페이지 스크롤 막기 ---------- */
   useEffect(() => {
@@ -212,7 +271,7 @@ export function Site() {
       <section className="jh-detail" aria-hidden={!project}>
         {project && (
           <>
-            <div className="jh-detail__text">
+            <div className="jh-detail__text" ref={detailTextRef}>
               <a className="jh-back jh-back--static" href="#design" aria-label="목록으로">
                 ←
               </a>
@@ -226,12 +285,15 @@ export function Site() {
               {project.media && <p>{project.media}</p>}
               {project.text && <p className="jh-pre">{project.text}</p>}
             </div>
-            <div className="jh-detail__images" key={project.slug}>
-              {detailImages.map((src, i) => (
-                <div className="jh-media" key={src}>
-                  <Media src={src} alt={`${project.title} ${i + 1}`} eager={i === 0} />
-                </div>
-              ))}
+            {/* 오른쪽 이미지만 스크롤 */}
+            <div className="jh-detail__scroll" key={project.slug}>
+              <div className="jh-detail__images">
+                {detailImages.map((src, i) => (
+                  <div className="jh-media" key={src}>
+                    <Media src={src} alt={`${project.title} ${i + 1}`} eager={i === 0} />
+                  </div>
+                ))}
+              </div>
             </div>
           </>
         )}
