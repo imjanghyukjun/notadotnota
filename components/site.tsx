@@ -234,8 +234,9 @@ export function Site() {
           </a>
           <span className="jh-sep">{' ( '}</span>
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          <span className="jh-sep">{' ( '}</span>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+          {/* 인스타그램: 모바일에서는 숨김 (app/site.css) */}
+          <span className="jh-sep jh-insta">{' ( '}</span>
+          <a className="jh-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
             instagram@{INSTAGRAM_HANDLE}
           </a>
         </span>

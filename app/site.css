@@ -271,6 +271,11 @@ html, body { background: var(--jh-bg); }
 
 /* ---------- 모바일 (시안 없음 — 임시 배치) ---------- */
 @media (max-width: 760px) {
+  /* 모바일 글자 크기 */
+  :root { --jh-fs: 12px; --jh-lh: 16px; }
+  /* 모바일 메뉴에서 인스타그램 숨김 */
+  .jh-nav .jh-insta { display: none; }
+
   .jh-nav { white-space: normal; width: calc(100vw - 2 * var(--jh-m)); }
   .jh-about { left: var(--jh-m); width: calc(100vw - 2 * var(--jh-m)); }
   .jh-about__left, .jh-about__right { position: static; width: auto; }
