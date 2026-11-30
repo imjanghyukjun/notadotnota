@@ -64,7 +64,7 @@ const rawImageList: RawItem[] = [
     series: ['design/business-card/01.jpg', 'design/business-card/02.jpg'],
     category: 'design',
     titleKo: '명함',
-    year: '2025–',
+    year: '2025, 2026',
     mediaKo: '',
     descriptionKo: '',
   },
@@ -74,8 +74,8 @@ const rawImageList: RawItem[] = [
     series: ['design/ganbare/01.jpg', 'design/ganbare/02.jpg'],
     category: 'design',
     titleKo: '간바레 Ganbare ガンバレ！',
-    year: '2026',
-    mediaKo: '책, 디지털 프린팅, 무선제본, 120×155mm, 148p.',
+    year: '2026, 장혁준 Jang Hyukjun',
+    mediaKo: '책, 디지털 프린팅, 무선제본, 120x155mm, 148p.',
     descriptionKo: '2026년 교토 마라톤을 달리며 응원을 모았다. 간바레-콜렉션이다.',
   },
   // 몸을 건너는 몸 — 도록
@@ -84,7 +84,7 @@ const rawImageList: RawItem[] = [
     series: ['design/crossing-bodies-book/01.jpg', 'design/crossing-bodies-book/02.jpg', 'design/crossing-bodies-book/03.mp4'],
     category: 'design',
     titleKo: '몸을 건너는 몸 Crossing Bodies',
-    year: '2026',
+    year: '2026, 콜렉티브 매듭 Collective Maedeup',
     mediaKo: '책, 디지털 프린팅, 무선제본, 135x210mm, 292p.',
     descriptionKo: '콜렉티브 매듭 Collective Maedeup의 전시 《몸을 건너는 몸 Crossing Bodies》과 연계하여 출판되었다.',
   },
@@ -113,7 +113,7 @@ const rawImageList: RawItem[] = [
     titleKo: '리핏 데님 Refit Denim',
     year: '2026',
     mediaKo: '포스터, fluo print(UV10), 420x594mm.',
-    descriptionKo: '파쇄된 원단 조각이 투입되어 실로 짜이기 전까지의 재생 공정 도면. [1]: 원단 조각(‘리핏 데님’에는 데님 폐기물 40%가 포함된다)을 투입한다. [2]~[9]: 낙면(솜 부스러기, 리핏의 재료로서 질감을 형성한다)이 발생한다. [리핏 데님]: 섬유 가공 부산물로 만들어진 재생지, 비목재지다.\n\n《페이퍼 바이 페이퍼 2026》는 두성종이와 바인엑스트라칼라, 그리고 16명의 참여 디자이너가 함께하는 전시입니다. 참여 디자이너는 두성종이 인더페이퍼의 종이를 탐색하고 선정한 뒤, 참여자 간 공유의 과정을 통해 새 종이를 부여받아 관련 정서와 정보를 차용해 하나의 포스터를 완성하게 됩니다.',
+    descriptionKo: '전시 《페이퍼 바이 페이퍼 2026》 참여작이다.\n\n파쇄된 원단 조각이 투입되어 실로 짜이기 전까지의 재생 공정 도면. [1]: 원단 조각(‘리핏 데님’에는 데님 폐기물 40%가 포함된다)을 투입한다. [2]~[9]: 낙면(솜 부스러기, 리핏의 재료로서 질감을 형성한다)이 발생한다. [리핏 데님]: 섬유 가공 부산물로 만들어진 재생지, 비목재지다.\n\n《페이퍼 바이 페이퍼 2026》는 두성종이와 바인엑스트라칼라, 그리고 16명의 참여 디자이너가 함께하는 전시입니다. 참여 디자이너는 두성종이 인더페이퍼의 종이를 탐색하고 선정한 뒤, 참여자 간 공유의 과정을 통해 새 종이를 부여받아 관련 정서와 정보를 차용해 하나의 포스터를 완성하게 됩니다.',
   },
   // 문단
   {
@@ -122,7 +122,7 @@ const rawImageList: RawItem[] = [
     titleKo: '문단',
     year: '2026',
     mediaKo: '포스터',
-    descriptionKo: '문단과 포스터는 대체로 어려움 없이 읽히기 위해 설계된다는 점에서, 또 저마다 다른 내용과 모양을 갖는다는 점에서 상당 부분 서로 닮아 있다. 문단 하나는 그 자체로 한 장의 포스터가 될 수 있다.\n\n《책으로부터》는 《책의 자리》의 연계 프로그램으로, 책의 형태를 고민해 온 26인의 그래픽 디자이너가 ‘책을 이루는 것은 무엇인가’라는 질문에 답하는 포스터 전시다. 디자이너들은 표지, 여백, 본문 등 책을 이루는 요소를 각자의 경험으로 바라보고 저마다의 시각 언어로 다시 해석한다. 책을 만드는 이들의 시선을 따라, 우리는 익숙했던 책의 모습을 다시 들여다본다.\n\n2026. 9. 17-10. 30, 10:00-18:00, 화수목금토 운영\n경기도 의정부시 평화로 525 의정부역 4층, 의정부문화역 이음\n\n주최 의정부문화관광재단\n주관 서울국제도서전\n전시협찬 한국공예·디자인문화진흥원 한국출판협동조합\n\n참여자\n김경수, 김규빈, 김도연, 김성재, 김은재, 김주애, 김주현, 김진규, 김현지, 나준흠, 민향기, 배성진, 성연우, 송인우, 송주연, 안가영, 양예지, 이시원, 이주현, 장서진, 장혁준, 정우성, 주준모, 진서영, 최예인, 한재원\n\n기획 및 디자인\n나준흠 , 성연우, 송주연, 한재원',
+    descriptionKo: 전시 《책으로부터》 참여작이다.\n\n문단과 포스터는 대체로 어려움 없이 읽히기 위해 설계된다는 점에서, 또 저마다 다른 내용과 모양을 갖는다는 점에서 상당 부분 서로 닮아 있다. 문단 하나는 그 자체로 한 장의 포스터가 될 수 있다.\n\n《책으로부터》는 《책의 자리》의 연계 프로그램으로, 책의 형태를 고민해 온 26인의 그래픽 디자이너가 ‘책을 이루는 것은 무엇인가’라는 질문에 답하는 포스터 전시다. 디자이너들은 표지, 여백, 본문 등 책을 이루는 요소를 각자의 경험으로 바라보고 저마다의 시각 언어로 다시 해석한다. 책을 만드는 이들의 시선을 따라, 우리는 익숙했던 책의 모습을 다시 들여다본다.\n\n2026. 9. 17-10. 30, 10:00-18:00, 화수목금토 운영\n경기도 의정부시 평화로 525 의정부역 4층, 의정부문화역 이음\n\n주최 의정부문화관광재단\n주관 서울국제도서전\n전시협찬 한국공예·디자인문화진흥원 한국출판협동조합\n\n기획 및 디자인\n나준흠 , 성연우, 송주연, 한재원',
   },
   // Becoming — 리플렛 (새 작업)
   {
@@ -131,7 +131,7 @@ const rawImageList: RawItem[] = [
     titleKo: '나아가는 것이 나아지는 것이다 Becoming',
     year: '2026',
     mediaKo: '',
-    descriptionKo: '',
+    descriptionKo: '전시 《나아가는 것이 나아지는 것이다 Becoming》을 위한 그래픽이다.',
   },
   // Becoming — 포스터 (새 작업)
   {
@@ -140,7 +140,7 @@ const rawImageList: RawItem[] = [
     titleKo: '나아가는 것이 나아지는 것이다 Becoming',
     year: '2026',
     mediaKo: '',
-    descriptionKo: '',
+    descriptionKo: '전시 《나아가는 것이 나아지는 것이다 Becoming》을 위한 포스터이다.',
   },
   // 실눈뜨기
   {
@@ -149,7 +149,7 @@ const rawImageList: RawItem[] = [
     category: 'design',
     titleKo: '실눈뜨기',
     year: '2026, 전기양(이윤정&정지윤)',
-    mediaKo: '책, 디지털 프린팅, 무선제본, 150×200mm, 144p.',
+    mediaKo: '책, 디지털 프린팅, 무선제본, 150x200mm, 144p.',
     descriptionKo: '전기양(이윤정,정지윤)의 2026 아트콜라이더 결과보고를 위한 책.',
   },
   // NoKangaroos (새 작업)
@@ -157,10 +157,10 @@ const rawImageList: RawItem[] = [
     thumb: 'design/no-kangaroos/thumb.jpg',
     series: ['design/no-kangaroos/01.jpg'],
     category: 'design',
-    titleKo: 'NoKangaroos',
-    year: '2026',
-    mediaKo: '',
-    descriptionKo: '',
+    titleKo: 'No Beef, No Kangaroos, No Koalas, No Coffee, (...)',
+    year: '2026, The Farewell Party',
+    mediaKo: '책, 디지털 프린팅, 밴드 제본, 210x297mm, 112p.',
+    descriptionKo: 'TFP(The Farewell Party)의 Taipei Artbook Fair 참여를 위한 책 《No Beef, No Kangaroos, No Koalas, No Coffee, (...)》이다.',
   },
   // XXX 표시제한
   {
@@ -168,8 +168,8 @@ const rawImageList: RawItem[] = [
     category: 'design',
     titleKo: 'XXX 표시제한',
     year: '2026',
-    mediaKo: '포스터, 디지털 프린트, 420×594mm.',
-    descriptionKo: '전시 《XXX 표시제한 Under Erasure》을 위한 포스터.',
+    mediaKo: '포스터, 디지털 프린팅, 420x594mm.',
+    descriptionKo: '전시 《XXX 표시제한 Under Erasure》을 위한 포스터이다.',
     exhibitKo: '모호한 X 아래, 세 차례의 망설임. 우리는 때로 스스로를 읽을 수 없게 하고—침묵하고, 꾀를 내어 유의미한 상황을 벗어나고—모면하고, 끝내 모든 걸 지워낼 수 없어 흔적을 남긴다—유예한다.\n\n2026. 11. 18 (수) – 11. 25 (수). 13:00 – 19:00 / 월요일 휴관.\n\n스투디야, 서울 중구 청파로 443 2동.',
   },
   // 랭스 (새 작업)
@@ -178,8 +178,8 @@ const rawImageList: RawItem[] = [
     series: ['design/reims/01.jpg', 'design/reims/02.jpg', 'design/reims/03.jpg', 'design/reims/04.jpg', 'design/reims/05.jpg', 'design/reims/06.jpg', 'design/reims/07.jpg'],
     category: 'design',
     titleKo: '랭스 Reims',
-    year: '2025',
-    mediaKo: '',
+    year: '2025, 장혁준 Jang Hyukjun',
+    mediaKo: '책, 오프셋 프린팅, PUR제본, 215x262mm, 336p.',
     descriptionKo: '',
   },
   // 가장 검소한 언어가… (새 작업)
