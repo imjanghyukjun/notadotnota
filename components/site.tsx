@@ -232,8 +232,9 @@ export function Site() {
           <a href="#photo" className={on('photo')}>
             <span lang="ko">사진</span> Photography
           </a>
-          <span className="jh-sep">{' ( '}</span>
-          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          {/* 이메일: 모바일에서는 숨김 → 소개(장혁준)로 이동 */}
+          <span className="jh-sep jh-mail">{' ( '}</span>
+          <a className="jh-mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           {/* 인스타그램: 모바일에서는 숨김 (app/site.css) */}
           <span className="jh-sep jh-insta">{' ( '}</span>
           <a className="jh-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
@@ -261,6 +262,15 @@ export function Site() {
         <address className="jh-about__right">
           <p>
             <a href="tel:+821033152384">(+82) 10-3315-2384</a>
+            {/* 모바일에서만: 메뉴에서 뺀 이메일·인스타그램 */}
+            <span className="jh-mobile-only">
+              <br />
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+              <br />
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                instagram@{INSTAGRAM_HANDLE}
+              </a>
+            </span>
           </p>
           <p>
             <span className="tabular-nums">309-54-77132</span>

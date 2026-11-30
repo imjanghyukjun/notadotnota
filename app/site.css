@@ -54,6 +54,7 @@ html, body { background: var(--jh-bg); }
 .jh-w6 { width: calc(6 * var(--jh-col) + 5 * var(--jh-g)); }
 
 /* ---------- 메뉴 ---------- */
+.jh .jh-mobile-only { display: none; }   /* 모바일에서만 보임 */
 .jh-nav {
   position: fixed;
   left: var(--jh-nav-left);
@@ -272,16 +273,18 @@ html, body { background: var(--jh-bg); }
 /* ---------- 모바일 (시안 없음 — 임시 배치) ---------- */
 @media (max-width: 760px) {
   /* 모바일 글자 크기 */
-  :root { --jh-fs: 12px; --jh-lh: 16px; }
-  /* 모바일 메뉴에서 인스타그램 숨김 */
+  :root { --jh-fs: 13px; --jh-lh: 17px; }
+  /* 모바일 메뉴: 이메일·인스타그램 숨김 (앞의 '(' 포함) → 소개에서 보임 */
+  .jh-nav .jh-mail,
   .jh-nav .jh-insta { display: none; }
+  .jh .jh-mobile-only { display: inline; }
 
   .jh-nav { white-space: normal; width: calc(100vw - 2 * var(--jh-m)); }
   .jh-about { left: var(--jh-m); width: calc(100vw - 2 * var(--jh-m)); }
   .jh-about__left, .jh-about__right { position: static; width: auto; }
   .jh-about__right { margin-top: var(--jh-lh); }
 
-  .jh-list .jh-w2 { width: calc((100vw - 2 * var(--jh-m)) * .5); }
+  .jh-list .jh-w2 { width: calc(100vw - 2 * var(--jh-m)); }   /* 모바일: 목록 이미지 꽉 채움 */
   .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
   .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
 
