@@ -147,6 +147,44 @@ html, body { background: var(--jh-bg); }
   line-height: 1.45;
 }
 
+/* ---------- 사진: 여백 많은 그리드, 사진은 자르지 않고 상자 안에 맞춤 ---------- */
+.jh {
+  --jh-photo-cols: 4;           /* 열 개수 — 아래 화면 폭별로 바뀜 */
+  --jh-photo-size: .6;          /* 칸 폭 대비 사진 상자 크기 (0.6 = 60%) */
+  --jh-photo-box-ratio: 1.12;   /* 사진 상자 가로:세로 — 1 이면 정사각형 */
+  --jh-photo-box: calc((var(--jh-vw) - 2 * var(--jh-m)) / var(--jh-photo-cols) * var(--jh-photo-size));
+}
+@media (min-width: 1280px) { .jh { --jh-photo-cols: 5; } }
+@media (min-width: 1680px) { .jh { --jh-photo-cols: 6; } }
+@media (max-width: 760px)  { .jh { --jh-photo-cols: 2; --jh-photo-size: .8; } }
+
+.jh-list--photo { padding: var(--jh-m); }
+.jh-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--jh-photo-cols), minmax(0, 1fr));
+  row-gap: calc(var(--jh-photo-box) / var(--jh-photo-box-ratio) * .55);
+}
+.jh-photo {
+  margin: 0;
+  width: var(--jh-photo-box);
+  aspect-ratio: var(--jh-photo-box-ratio);
+}
+.jh .jh-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;          /* 세로·가로 사진 모두 자르지 않음 */
+  object-position: center;
+  background: none;
+  aspect-ratio: auto;
+  filter: grayscale(1);                       /* 기본은 흑백 */
+  transition: filter .5s cubic-bezier(.4, 0, .2, 1);
+}
+@media (hover: hover) {
+  .jh .jh-photo:hover img { filter: grayscale(0); }   /* 마우스 올리면 컬러 */
+}
+.jh-list--photo .jh-note { margin-top: calc(var(--jh-photo-box) * .5); }
+
 /* ---------- 상세 ---------- */
 .jh-paper, .jh-detail { display: none; position: fixed; inset: 0; }
 .jh-paper { background: var(--jh-paper); z-index: 15; }       /* 메뉴(20) 아래 */

@@ -21,8 +21,7 @@ const photos = projects.filter((p) => p.category === 'photography')
 
 // 그래픽 디자인: 전부 같은 폭으로 한 줄 (맨 위 이미지 폭 = 2단)
 const DESIGN_COLS = 2
-// 사진: projects.ts 에서 cols 를 비워두면 이 순서대로 돌아가며 적용
-const PHOTO_COLS = [2, 5, 3]
+// 사진: 화면 폭에 따라 4 · 5 · 6 열 그리드 (app/site.css)
 
 const NOTE = '계속해서 작업-정리-분류-업데이트 됩니다.'
 
@@ -285,11 +284,13 @@ export function Site() {
 
       {/* ---------- 사진 목록 ---------- */}
       <section className="jh-list jh-list--photo">
-        {photos.map((p, i) => (
-          <figure key={p.slug} className={`jh-item jh-w${p.cols ?? PHOTO_COLS[i % PHOTO_COLS.length]}`}>
-            <Media src={p.image} alt={p.alt} eager={i < 2} />
-          </figure>
-        ))}
+        <div className="jh-photo-grid">
+          {photos.map((p, i) => (
+            <figure key={p.slug} className="jh-photo">
+              <Media src={p.image} alt={p.alt} eager={i < 6} />
+            </figure>
+          ))}
+        </div>
         <p className="jh-note">
           +<br />
           {NOTE}
