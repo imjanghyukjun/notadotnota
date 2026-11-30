@@ -226,7 +226,6 @@ html, body { background: var(--jh-bg); }
   max-height: calc(100vh - var(--jh-nav-top) - var(--jh-m));  /* 길면 글 안에서만 스크롤 */
   overflow-y: auto;
   scrollbar-width: none;
-  background: var(--jh-paper);                                 /* 뒤 메뉴 글자가 겹쳐 보이지 않게 */
 }
 .jh-detail__text::-webkit-scrollbar { display: none; }
 /* 목록으로 돌아가기 ← : 가운데 열 왼쪽 끝, 메뉴 ← 와 같은 줄 */
@@ -236,7 +235,6 @@ html, body { background: var(--jh-bg); }
   top: calc(var(--jh-nav-top) - var(--jh-lh));
   bottom: auto;
   z-index: 31;
-  background: var(--jh-paper);
 }
 
 /* 작품 이미지: 가운데 열 오른쪽 선부터 화면 끝까지, 따로 스크롤 */
