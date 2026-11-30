@@ -36,6 +36,9 @@ html, body { background: var(--jh-bg); }
 .jh p { margin: 0 0 var(--jh-lh); }
 .jh p:last-child { margin-bottom: 0; }
 .jh .jh-pre { white-space: pre-wrap; }
+/* 상세 페이지: 전시 설명 원본 — 검정 80% */
+.jh { --jh-exhibit-opacity: .8; }
+.jh .jh-exhibit { color: rgb(0 0 0 / var(--jh-exhibit-opacity)); }
 
 /* 단 너비 */
 .jh-w1 { width: var(--jh-col); }

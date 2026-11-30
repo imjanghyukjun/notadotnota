@@ -315,6 +315,7 @@ export function Site() {
               )}
               {project.media && <p>{project.media}</p>}
               {project.text && <p className="jh-pre">{project.text}</p>}
+              {project.exhibit && <p className="jh-pre jh-exhibit">{project.exhibit}</p>}
             </div>
             {/* 오른쪽 이미지만 스크롤 */}
             <div className="jh-detail__scroll" key={project.slug}>
