@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Noto_Sans_KR } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import './globals.css'
 import './site.css'
 
@@ -10,12 +10,9 @@ const inter = Inter({
   display: 'swap',
 })
 
-const notoSansKr = Noto_Sans_KR({
-  weight: ['400', '500'],
-  variable: '--font-noto-kr',
-  display: 'swap',
-  preload: false,
-})
+// Noto Sans KR 은 next/font 대신 Google Fonts 링크로 불러옴
+// (next/font + Turbopack 빌드에서 이 폰트가 실패하는 문제 회피)
+const NOTO_SANS_KR = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap'
 
 export const metadata: Metadata = {
   title: 'janghyukjun',
@@ -42,7 +39,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${notoSansKr.variable}`}>
+    <html lang="en" className={inter.variable}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={NOTO_SANS_KR} />
+      </head>
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

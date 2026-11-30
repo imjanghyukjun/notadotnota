@@ -3,6 +3,7 @@
    --jh-vw, --jh-nav-left, --jh-nav-top, --jh-nav-h 는 site.tsx 가 계산합니다.
    ========================================================= */
 :root {
+  --font-noto-kr: "Noto Sans KR";   /* layout.tsx 의 Google Fonts 링크로 불러옴 */
   --jh-bg: #e6e6e6;       /* 기본 배경 */
   --jh-paper: #fdfdfd;    /* 상세 페이지 배경 */
   --jh-strip: #ffffff;    /* 메뉴 뒤 흰 띠 */
@@ -104,6 +105,24 @@ html, body { background: var(--jh-bg); }
 .jh[data-view="detail"] .jh-nav .jh-back,
 .jh[data-view="detail"] .jh-nav__line > *,
 .jh[data-view="detail"] .jh-nav__line > a.is-active { color: var(--jh-ghost); }
+
+/* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼 선 ---------- */
+.jh { --jh-path-w: 0.4pt; --jh-path-color: var(--jh-fg); }   /* 선 두께, 선 색 */
+.jh-path {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 25;            /* 메뉴(20) 위 — 모서리에 정확히 닿도록 */
+  pointer-events: none;
+  overflow: visible;
+}
+.jh-path line {
+  stroke: var(--jh-path-color);
+  stroke-width: var(--jh-path-w);
+  stroke-linecap: round;
+  transition: opacity .3s;
+}
 
 /* ---------- 소개 ---------- */
 .jh-about {

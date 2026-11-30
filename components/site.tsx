@@ -64,6 +64,7 @@ export function Site() {
   const lastView = useRef<View>('home')
   const lineRef = useRef<HTMLSpanElement>(null)
   const detailTextRef = useRef<HTMLDivElement>(null)
+  const pathRef = useRef<SVGLineElement>(null)
 
   /* ---------- 주소(#) ↔ 화면 ---------- */
   useEffect(() => {
@@ -104,6 +105,59 @@ export function Site() {
     document.fonts?.ready.then(layout)
     return () => window.removeEventListener('resize', layout)
   }, [])
+
+  /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼의 왼쪽 위 모서리까지 선 ---------- */
+  useEffect(() => {
+    if (view !== 'home') return
+    if (!window.matchMedia('(hover: hover)').matches) return // 터치 기기는 없음
+    let frame = 0
+    let x = 0
+    let y = 0
+
+    const draw = () => {
+      frame = 0
+      const path = pathRef.current
+      const line = lineRef.current
+      if (!path || !line) return
+      let best: DOMRect | null = null
+      let bestD = Infinity
+      line.querySelectorAll('a').forEach((a) => {
+        const r = a.getClientRects()[0]
+        if (!r) return
+        // 버튼 상자에서 마우스까지 가장 가까운 거리
+        const dx = Math.max(r.left - x, 0, x - r.right)
+        const dy = Math.max(r.top - y, 0, y - r.bottom)
+        const d = Math.hypot(dx, dy)
+        if (d < bestD) {
+          bestD = d
+          best = r
+        }
+      })
+      if (!best) return
+      const r = best as DOMRect
+      path.setAttribute('x1', String(x))
+      path.setAttribute('y1', String(y))
+      path.setAttribute('x2', String(r.left))
+      path.setAttribute('y2', String(r.top))
+      path.style.opacity = '1'
+    }
+
+    const onMove = (e: PointerEvent) => {
+      x = e.clientX
+      y = e.clientY
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+    const onLeave = () => {
+      if (pathRef.current) pathRef.current.style.opacity = '0'
+    }
+    window.addEventListener('pointermove', onMove)
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      cancelAnimationFrame(frame)
+    }
+  }, [view])
 
   /* ---------- 상세: 왼쪽 글은 고정. 제목 줄을 메뉴 줄에 맞추되, 글이 길면 화면 안으로 올림 ---------- */
   useLayoutEffect(() => {
@@ -178,6 +232,13 @@ export function Site() {
           </a>
         </span>
       </nav>
+
+      {/* ---------- 처음 화면: 마우스와 메뉴를 잇는 선 ---------- */}
+      {view === 'home' && (
+        <svg className="jh-path" aria-hidden>
+          <line ref={pathRef} style={{ opacity: 0 }} />
+        </svg>
+      )}
 
       {/* ---------- 소개 ---------- */}
       <section className="jh-about" lang="ko">
