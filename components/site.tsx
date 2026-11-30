@@ -19,8 +19,9 @@ type View = 'home' | 'about' | 'design' | 'photo' | 'detail'
 const design = projects.filter((p) => p.category === 'design')
 const photos = projects.filter((p) => p.category === 'photography')
 
-// projects.ts 에서 cols 를 비워두면 이 순서대로 돌아가며 적용
-const DESIGN_COLS = [2, 3]
+// 그래픽 디자인: 전부 같은 폭으로 한 줄 (맨 위 이미지 폭 = 2단)
+const DESIGN_COLS = 2
+// 사진: projects.ts 에서 cols 를 비워두면 이 순서대로 돌아가며 적용
 const PHOTO_COLS = [2, 5, 3]
 
 const NOTE = '계속해서 작업-정리-분류-업데이트 됩니다.'
@@ -106,7 +107,7 @@ export function Site() {
     return () => window.removeEventListener('resize', layout)
   }, [])
 
-  /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼의 왼쪽 가운데까지 선 ---------- */
+  /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼의 왼쪽 위 모서리까지 선 ---------- */
   useEffect(() => {
     if (view !== 'home') return
     if (!window.matchMedia('(hover: hover)').matches) return // 터치 기기는 없음
@@ -119,6 +120,12 @@ export function Site() {
       const path = pathRef.current
       const line = lineRef.current
       if (!path || !line) return
+      // 마우스가 메뉴 글자 상자 위에 있으면 선 숨김
+      const box = line.getBoundingClientRect()
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+        path.style.opacity = '0'
+        return
+      }
       let best: DOMRect | null = null
       let bestD = Infinity
       line.querySelectorAll('a').forEach((a) => {
@@ -138,7 +145,7 @@ export function Site() {
       path.setAttribute('x1', String(x))
       path.setAttribute('y1', String(y))
       path.setAttribute('x2', String(r.left))
-      path.setAttribute('y2', String(r.top + r.height / 2)) // 버튼 왼쪽, 위아래 가운데
+      path.setAttribute('y2', String(r.top)) // 버튼 왼쪽 위 모서리
       path.style.opacity = '1'
     }
 
@@ -266,7 +273,7 @@ export function Site() {
       {/* ---------- 그래픽 디자인 목록 ---------- */}
       <section className="jh-list jh-list--design">
         {design.map((p, i) => (
-          <a key={p.slug} href={`#design/${i}`} className={`jh-item jh-w${p.cols ?? DESIGN_COLS[i % DESIGN_COLS.length]}`}>
+          <a key={p.slug} href={`#design/${i}`} className={`jh-item jh-w${DESIGN_COLS}`}>
             <Media src={p.image} alt={p.title || p.alt} eager={i < 2} />
           </a>
         ))}
