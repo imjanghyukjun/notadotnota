@@ -220,7 +220,7 @@ html, body { background: var(--jh-bg); }
   overscroll-behavior: contain;
 }
 .jh-detail__images {
-  width: calc(4 * var(--jh-col) + 3 * var(--jh-g));            /* 6–9단 */
+  width: 100%;                                                 /* 6단 ~ 화면 오른쪽 끝까지 */
   padding: var(--jh-m) 0;
 }
 .jh-media + .jh-media { margin-top: 0; }   /* 상세 이미지 사이 간격 없음 */
