@@ -106,7 +106,7 @@ export function Site() {
     return () => window.removeEventListener('resize', layout)
   }, [])
 
-  /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼의 왼쪽 위 모서리까지 선 ---------- */
+  /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼의 왼쪽 가운데까지 선 ---------- */
   useEffect(() => {
     if (view !== 'home') return
     if (!window.matchMedia('(hover: hover)').matches) return // 터치 기기는 없음
@@ -138,7 +138,7 @@ export function Site() {
       path.setAttribute('x1', String(x))
       path.setAttribute('y1', String(y))
       path.setAttribute('x2', String(r.left))
-      path.setAttribute('y2', String(r.top))
+      path.setAttribute('y2', String(r.top + r.height / 2)) // 버튼 왼쪽, 위아래 가운데
       path.style.opacity = '1'
     }
 
