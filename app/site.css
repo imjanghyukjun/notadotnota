@@ -181,10 +181,13 @@ html, body { background: var(--jh-bg); }
   object-fit: cover;
   background: none;
   filter: grayscale(1);                       /* 기본은 흑백 */
-  transition: filter .5s cubic-bezier(.4, 0, .2, 1);
+  transition: filter .5s cubic-bezier(.4, 0, .2, 1), opacity .5s cubic-bezier(.4, 0, .2, 1);
 }
+.jh { --jh-photo-dim: .5; }   /* 마우스 올렸을 때 나머지 사진 불투명도 */
 @media (hover: hover) {
   .jh .jh-photo:hover img { filter: grayscale(0); }   /* 마우스 올리면 컬러 */
+  /* 나머지 사진은 흐리게 — 사진 위에 있을 때만 (사이 간격에선 원래대로) */
+  .jh .jh-photo-grid:has(.jh-photo:hover) .jh-photo:not(:hover) img { opacity: var(--jh-photo-dim); }
 }
 
 /* ---------- 상세 ---------- */
