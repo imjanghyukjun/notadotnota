@@ -284,7 +284,7 @@ html, body { background: var(--jh-bg); }
   .jh-about__left, .jh-about__right { position: static; width: auto; }
   .jh-about__right { margin-top: var(--jh-lh); }
 
-  .jh-list .jh-w2 { width: calc(100vw - 2 * var(--jh-m)); }   /* 모바일: 목록 이미지 꽉 채움 */
+  .jh-list .jh-w2 { width: calc((100vw - 2 * var(--jh-m)) * .6); }   /* 모바일: 목록 이미지 폭 60% */
   .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
   .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
 
