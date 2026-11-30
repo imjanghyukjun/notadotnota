@@ -92,7 +92,8 @@ export function Site() {
       const next = readHash()
       const prev = lastView.current
       // 목록 ↔ 상세 사이에선 스크롤 위치 유지, 그 외에는 맨 위로
-      const keep = (prev === 'detail' && next.view === 'design') || (prev === 'design' && next.view === 'detail')
+      const inDesign = (v: View) => v === 'design' || v === 'detail'
+      const keep = inDesign(prev) && inDesign(next.view)
       if (!keep) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       lastView.current = next.view
       setView(next.view)
@@ -185,28 +186,9 @@ export function Site() {
     }
   }, [view])
 
-  /* ---------- 상세: 왼쪽 글은 고정. 제목 줄을 메뉴 줄에 맞추되, 글이 길면 화면 안으로 올림 ---------- */
-  useLayoutEffect(() => {
-    if (view !== 'detail') return
-    const place = () => {
-      const el = detailTextRef.current
-      if (!el) return
-      const root = document.documentElement
-      const cs = getComputedStyle(root)
-      const lh = parseFloat(cs.getPropertyValue('--jh-lh')) || 20
-      const vh = window.innerHeight
-      const m = Math.max(16, root.clientWidth * 0.0266)
-      const ideal = Math.round((vh - lh) / 2) - lh // ← 한 줄 위에 화살표
-      const top = Math.max(m, Math.min(ideal, vh - m - el.scrollHeight))
-      el.style.top = `${top}px`
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [view, index])
-
   /* ---------- 상세 열려 있을 때 뒤 페이지 스크롤 막기 ---------- */
   useEffect(() => {
+    // 상세가 열리면 뒤 목록 스크롤 잠금
     document.body.style.overflow = view === 'detail' ? 'hidden' : ''
   }, [view])
 
@@ -318,7 +300,13 @@ export function Site() {
       </section>
 
       {/* ---------- 그래픽 디자인 상세 ---------- */}
-      <div className="jh-paper" />
+      {/* 반투명 흰 창 — 빈 곳을 누르면 목록으로 */}
+      <div
+        className="jh-paper"
+        onClick={() => {
+          window.location.hash = 'design'
+        }}
+      />
       <section className="jh-detail" aria-hidden={!project}>
         {project && (
           <>

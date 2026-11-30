@@ -86,10 +86,7 @@ html, body { background: var(--jh-bg); }
 .jh-back--static { position: static; display: block; }
 .jh[data-view="home"] .jh-nav .jh-back { opacity: 0; pointer-events: none; }
 
-.jh[data-view="detail"] .jh-nav { pointer-events: none; }
-.jh[data-view="detail"] .jh-nav .jh-back,
-.jh[data-view="detail"] .jh-nav__line > *,
-.jh[data-view="detail"] .jh-nav__line > a.is-active { color: var(--jh-ghost); }
+
 
 /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼 선 ---------- */
 .jh { --jh-path-w: 0.4pt; --jh-path-color: var(--jh-fg); }   /* 선 두께, 선 색 */
@@ -195,39 +192,72 @@ html, body { background: var(--jh-bg); }
   .jh .jh-photo-grid:has(.jh-photo:hover) .jh-photo:not(:hover) img { opacity: var(--jh-photo-dim); }
 }
 
-/* ---------- 상세 ---------- */
-.jh-paper, .jh-detail { display: none; position: fixed; inset: 0; }
-.jh-paper { background: var(--jh-paper); z-index: 15; }       /* 메뉴(20) 아래 */
-.jh-detail { z-index: 30; overflow: hidden; }                 /* 메뉴 위, 자체 스크롤 없음 */
+/* ---------- 상세 ----------
+   목록(가운데 열)은 그대로 두고,
+   - 가운데 열 오른쪽 선 ~ 화면 오른쪽 끝: 작품 이미지 (따로 스크롤)
+   - 가운데 열 위: 제목·연도·매체·설명 (메뉴 줄부터)
+*/
+.jh {
+  --jh-list-w: calc(2 * var(--jh-col) + var(--jh-g));          /* 그래픽 디자인 목록 폭 (2단) */
+  --jh-list-left: calc(var(--jh-vw) / 2 - var(--jh-list-w) / 2);
+  --jh-list-right: calc(var(--jh-vw) / 2 + var(--jh-list-w) / 2);
+}
+.jh { --jh-paper-alpha: .95; }   /* 흰 창 불투명도 — 낮출수록 뒤가 더 비침 */
+/* 목록·메뉴 위를 덮는 반투명 흰 창 (뒤는 비쳐 보이지만 스크롤·클릭은 잠김) */
+.jh-paper {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgb(253 253 253 / var(--jh-paper-alpha));
+  cursor: default;
+}
+.jh-detail { display: none; }
 .jh[data-view="detail"] .jh-paper,
 .jh[data-view="detail"] .jh-detail { display: block; }
 
+/* 작품 글: 가운데 열 위, 제목이 메뉴 줄에 */
 .jh-detail__text {
-  position: absolute;                                          /* 고정 — 스크롤 안 됨 */
-  left: calc(var(--jh-m) + 1 * var(--jh-step));                /* 2단 */
-  top: calc(var(--jh-nav-top) - var(--jh-lh));                 /* 제목 줄 = 메뉴 줄 (site.tsx 가 보정) */
-  width: calc(4 * var(--jh-col) + 3 * var(--jh-g));            /* 2–5단 */
-  max-height: calc(100vh - 2 * var(--jh-m));                   /* 화면보다 길 때만 글 안에서 스크롤 */
+  position: fixed;
+  z-index: 30;
+  left: var(--jh-list-left);
+  top: var(--jh-nav-top);
+  width: var(--jh-list-w);
+  max-height: calc(100vh - var(--jh-nav-top) - var(--jh-m));  /* 길면 글 안에서만 스크롤 */
   overflow-y: auto;
   scrollbar-width: none;
+  background: var(--jh-paper);                                 /* 뒤 메뉴 글자가 겹쳐 보이지 않게 */
 }
 .jh-detail__text::-webkit-scrollbar { display: none; }
+/* 목록으로 돌아가기 ← : 가운데 열 왼쪽 끝, 메뉴 ← 와 같은 줄 */
+.jh-detail__text .jh-back--static {
+  position: fixed;
+  left: var(--jh-list-left);
+  top: calc(var(--jh-nav-top) - var(--jh-lh));
+  bottom: auto;
+  z-index: 31;
+  background: var(--jh-paper);
+}
 
-/* 오른쪽만 스크롤: 6단부터 화면 오른쪽 끝까지가 스크롤 영역 */
+/* 작품 이미지: 가운데 열 오른쪽 선부터 화면 끝까지, 따로 스크롤 */
 .jh-detail__scroll {
-  position: absolute;
+  position: fixed;
+  z-index: 30;
   top: 0;
   bottom: 0;
   right: 0;
-  left: calc(var(--jh-m) + 5 * var(--jh-step));                /* 6단 */
+  left: var(--jh-list-right);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .jh-detail__images {
-  width: 100%;                                                 /* 6단 ~ 화면 오른쪽 끝까지 */
-  padding: var(--jh-m) 0;
+  width: 100%;
+  min-height: 100%;                       /* 이미지가 화면보다 짧으면 위아래 가운데 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.jh-media + .jh-media { margin-top: 0; }   /* 상세 이미지 사이 간격 없음 */
+.jh-media + .jh-media { margin-top: 0; }   /* 이미지 사이 간격 없음 */
 
 /* ---------- 그리드 확인용 (G) ---------- */
 .jh-grid {
@@ -252,16 +282,18 @@ html, body { background: var(--jh-bg); }
   .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
   .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
 
-  /* 모바일은 글과 이미지가 함께 스크롤 */
-  .jh-detail { overflow-y: auto; }
+  /* 모바일: 상세는 화면 전체를 덮고 글 → 이미지 순서로 함께 스크롤 */
+  .jh[data-view="detail"] .jh-paper { display: block; position: fixed; inset: 0; z-index: 25; background: var(--jh-paper); }
+  .jh-detail { position: fixed; inset: 0; z-index: 30; overflow-y: auto; }
   .jh-detail__text {
     position: static;
-    top: auto !important;
     width: auto;
     max-height: none;
     overflow: visible;
-    margin: var(--jh-m) var(--jh-m) 0;
+    background: none;
+    margin: var(--jh-m) var(--jh-m) var(--jh-lh);
   }
-  .jh-detail__scroll { position: static; overflow: visible; }
-  .jh-detail__images { margin: 0 var(--jh-m); width: auto; }
+  .jh-detail__text .jh-back--static { position: static; }
+  .jh-detail__scroll { position: static; overflow: visible; background: none; }
+  .jh-detail__images { margin: 0 var(--jh-m); width: auto; min-height: 0; display: block; }
 }
