@@ -187,6 +187,9 @@ html, body { background: var(--jh-bg); }
   transition: filter .5s cubic-bezier(.4, 0, .2, 1), opacity .5s cubic-bezier(.4, 0, .2, 1);
 }
 .jh { --jh-photo-dim: .5; }   /* 마우스 올렸을 때 나머지 사진 불투명도 */
+/* 모바일: 누른 사진은 컬러 유지 (최대 2장, site.tsx) */
+.jh .jh-photo.is-color img { filter: grayscale(0); }
+.jh-photo { -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) {
   .jh .jh-photo:hover img { filter: grayscale(0); }   /* 마우스 올리면 컬러 */
   /* 나머지 사진은 흐리게 — 사진 위에 있을 때만 (사이 간격에선 원래대로) */

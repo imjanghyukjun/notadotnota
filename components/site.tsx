@@ -81,6 +81,12 @@ export function Site() {
   const [view, setView] = useState<View>('home')
   const [index, setIndex] = useState(-1)
   const [grid, setGrid] = useState(false)
+  // 모바일(마우스 없는 기기) 사진: 누르면 컬러 유지, 다시 누르면 흑백. 최대 2장
+  const [colored, setColored] = useState<string[]>([])
+  const toggleColor = (slug: string) => {
+    if (!window.matchMedia('(hover: none)').matches) return
+    setColored((c) => (c.includes(slug) ? c.filter((s) => s !== slug) : [...c, slug].slice(-2)))
+  }
   const lastView = useRef<View>('home')
   const lineRef = useRef<HTMLSpanElement>(null)
   const detailTextRef = useRef<HTMLDivElement>(null)
@@ -299,7 +305,11 @@ export function Site() {
       <section className="jh-list jh-list--photo">
         <div className="jh-photo-grid">
           {photos.map((p, i) => (
-            <figure key={p.slug} className="jh-photo">
+            <figure
+              key={p.slug}
+              className={`jh-photo${colored.includes(p.slug) ? ' is-color' : ''}`}
+              onClick={() => toggleColor(p.slug)}
+            >
               <Media src={p.image} alt={p.alt} eager={i < 6} />
             </figure>
           ))}
