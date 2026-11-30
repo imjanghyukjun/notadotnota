@@ -219,7 +219,7 @@ html, body { background: var(--jh-bg); }
   width: calc(4 * var(--jh-col) + 3 * var(--jh-g));            /* 6–9단 */
   padding: var(--jh-m) 0;
 }
-.jh-media + .jh-media { margin-top: var(--jh-g); }
+.jh-media + .jh-media { margin-top: 0; }   /* 상세 이미지 사이 간격 없음 */
 
 /* ---------- 그리드 확인용 (G) ---------- */
 .jh-grid {
