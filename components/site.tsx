@@ -57,6 +57,26 @@ function Media({ src, alt, eager = false }: { src: string; alt: string; eager?: 
   )
 }
 
+/* 《 》〈 〉「 」『 』 — 한글 폰트에서 이 기호들은 전각(글자 한 칸)이라
+   바깥쪽에 반 칸 여백이 생김 → 그 반 칸을 줄여서 붙여 보이게 */
+const OPEN_MARKS = ['《', '〈', '「', '『']
+const CLOSE_MARKS = ['》', '〉', '」', '』']
+function Typeset({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/([《〈「『》〉」』])/).map((part, i) =>
+        OPEN_MARKS.includes(part) ? (
+          <span key={i} className="jh-mark-open">{part}</span>
+        ) : CLOSE_MARKS.includes(part) ? (
+          <span key={i} className="jh-mark-close">{part}</span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 export function Site() {
   const [view, setView] = useState<View>('home')
   const [index, setIndex] = useState(-1)
@@ -308,15 +328,15 @@ export function Site() {
               </a>
               {(project.title || project.year) && (
                 <p>
-                  {project.title}
+                  <Typeset text={project.title} />
                   {project.title && project.year && <br />}
-                  {project.year}
+                  <Typeset text={project.year} />
                 </p>
               )}
-              {project.media && <p>{project.media}</p>}
-              {project.text && <p className="jh-pre">{project.text}</p>}
+              {project.media && <p><Typeset text={project.media} /></p>}
+              {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
               {/* 전시 설명 원본: 흐리게 (app/site.css 의 --jh-exhibit-opacity) */}
-              {project.exhibit && <p className="jh-pre jh-exhibit">{project.exhibit}</p>}
+              {project.exhibit && <p className="jh-pre jh-exhibit"><Typeset text={project.exhibit} /></p>}
             </div>
             {/* 오른쪽 이미지만 스크롤 */}
             <div className="jh-detail__scroll" key={project.slug}>
