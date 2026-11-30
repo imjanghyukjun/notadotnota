@@ -274,15 +274,17 @@ html, body { background: var(--jh-bg); }
 @media (max-width: 760px) {
   /* 모바일 글자 크기 */
   :root { --jh-fs: 13px; --jh-lh: 17px; }
-  /* 모바일 메뉴: 띄어쓰기를 살짝 좁혀 375px 아이폰(SE·mini)에서도 한 줄 */
-  .jh-nav__line { word-spacing: -.1em; }
-  /* 모바일 메뉴: 영문은 위첨자 (한글 크기의 70%) */
+  /* 모바일 메뉴: 간격을 살짝 좁혀 375px 아이폰(SE·mini)에서도 한 줄 */
+  .jh-nav .jh-sep { word-spacing: -.08em; }   /* ' ( ' 앞뒤 간격만 살짝 좁힘 */
+  .jh-nav__line { letter-spacing: -.02em; }   /* 자간 아주 살짝 — 375px 아이폰에서도 한 줄 */
+  /* 모바일 메뉴: 한글 14px, 영문은 위첨자 (한글 크기의 65%) */
+  .jh-nav { font-size: 14px; }
   .jh-nav .jh-en {
-    font-size: .7em;
+    font-size: .65em;
     position: relative;
     top: -.55em;
     line-height: 0;
-    margin-left: -.1em;   /* 한글과 영문 사이 띄어쓰기를 조금 줄임 */
+    margin-left: -.22em;  /* 한글과 영문 사이를 붙여 위첨자처럼 */
   }
   /* 모바일 메뉴: 이메일·인스타그램 숨김 (앞의 '(' 포함) → 소개에서 보임 */
   .jh-nav .jh-mail,
