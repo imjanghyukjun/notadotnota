@@ -105,44 +105,6 @@ export function Site() {
     return () => window.removeEventListener('resize', layout)
   }, [])
 
-  /* ---------- 마우스가 메뉴에서 멀어질수록 검정 → 초록(0, 255, 0) ---------- */
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches) return // 터치 기기는 항상 검정
-    const root = document.documentElement
-    let frame = 0
-    let x = 0
-    let y = 0
-
-    const paint = () => {
-      frame = 0
-      const line = lineRef.current
-      if (!line) return
-      const r = line.getBoundingClientRect()
-      // 메뉴 상자 바깥으로 얼마나 떨어졌는지 (상자 안이면 0)
-      const dx = Math.max(r.left - x, 0, x - r.right)
-      const dy = Math.max(r.top - y, 0, y - r.bottom)
-      const d = Math.hypot(dx, dy)
-      // 화면에서 가장 먼 모서리까지의 거리를 1로 봄
-      const far = Math.hypot(
-        Math.max(r.left, window.innerWidth - r.right),
-        Math.max(r.top, window.innerHeight - r.bottom),
-      )
-      const t = Math.min(d / far, 1)
-      root.style.setProperty('--jh-ink', `rgb(0, ${Math.round(255 * t)}, 0)`)
-    }
-
-    const onMove = (e: PointerEvent) => {
-      x = e.clientX
-      y = e.clientY
-      if (!frame) frame = requestAnimationFrame(paint)
-    }
-    window.addEventListener('pointermove', onMove)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
-
   /* ---------- 상세: 왼쪽 글은 고정. 제목 줄을 메뉴 줄에 맞추되, 글이 길면 화면 안으로 올림 ---------- */
   useLayoutEffect(() => {
     if (view !== 'detail') return
