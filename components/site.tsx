@@ -315,6 +315,7 @@ export function Site() {
               )}
               {project.media && <p>{project.media}</p>}
               {project.text && <p className="jh-pre">{project.text}</p>}
+              {/* 전시 설명 원본: 흐리게 (app/site.css 의 --jh-exhibit-opacity) */}
               {project.exhibit && <p className="jh-pre jh-exhibit">{project.exhibit}</p>}
             </div>
             {/* 오른쪽 이미지만 스크롤 */}
