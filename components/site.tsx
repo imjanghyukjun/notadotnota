@@ -222,15 +222,15 @@ export function Site() {
         </a>
         <span className="jh-nav__line" ref={lineRef}>
           <a href="#about" className={on('about')}>
-            <span lang="ko">장혁준</span> Jang Hyukjun
+            <span lang="ko">장혁준</span> <span className="jh-en">Jang Hyukjun</span>
           </a>
           <span className="jh-sep">{' ( '}</span>
           <a href="#design" className={on('design')}>
-            <span lang="ko">그래픽 디자인</span> Graphic Design
+            <span lang="ko">그래픽 디자인</span> <span className="jh-en">Graphic Design</span>
           </a>
           <span className="jh-sep">{' ( '}</span>
           <a href="#photo" className={on('photo')}>
-            <span lang="ko">사진</span> Photography
+            <span lang="ko">사진</span> <span className="jh-en">Photography</span>
           </a>
           {/* 이메일: 모바일에서는 숨김 → 소개(장혁준)로 이동 */}
           <span className="jh-sep jh-mail">{' ( '}</span>

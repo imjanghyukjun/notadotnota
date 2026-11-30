@@ -274,6 +274,16 @@ html, body { background: var(--jh-bg); }
 @media (max-width: 760px) {
   /* 모바일 글자 크기 */
   :root { --jh-fs: 13px; --jh-lh: 17px; }
+  /* 모바일 메뉴: 띄어쓰기를 살짝 좁혀 375px 아이폰(SE·mini)에서도 한 줄 */
+  .jh-nav__line { word-spacing: -.1em; }
+  /* 모바일 메뉴: 영문은 위첨자 (한글 크기의 70%) */
+  .jh-nav .jh-en {
+    font-size: .7em;
+    position: relative;
+    top: -.55em;
+    line-height: 0;
+    margin-left: -.1em;   /* 한글과 영문 사이 띄어쓰기를 조금 줄임 */
+  }
   /* 모바일 메뉴: 이메일·인스타그램 숨김 (앞의 '(' 포함) → 소개에서 보임 */
   .jh-nav .jh-mail,
   .jh-nav .jh-insta { display: none; }
@@ -284,7 +294,9 @@ html, body { background: var(--jh-bg); }
   .jh-about__left, .jh-about__right { position: static; width: auto; }
   .jh-about__right { margin-top: var(--jh-lh); }
 
-  .jh-list .jh-w2 { width: calc((100vw - 2 * var(--jh-m)) * .6); }   /* 모바일: 목록 이미지 폭 60% */
+  .jh-list .jh-w2 { width: 100%; }   /* 모바일: 목록 이미지 좌우 끝까지 꽉 채움 */
+  /* 꽉 찬 검은 이미지 위라서 처음으로 가는 ← 를 흰색으로 */
+  .jh[data-view="design"] .jh-nav .jh-back { color: #fff; }
   .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
   .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
 
