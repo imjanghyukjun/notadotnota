@@ -264,7 +264,7 @@ html, body { background: var(--jh-bg); }
 
 /* ---------- 화면 전환 (부드럽게) ----------
    --jh-fade : 전환 시간. 길수록 느긋하게 */
-:root { --jh-fade: .55s; --jh-ease: cubic-bezier(.4, 0, .2, 1); }
+:root { --jh-fade: .28s; --jh-ease: cubic-bezier(.4, 0, .2, 1); }
 
 /* 크롬·사파리: 이전 화면과 다음 화면이 겹쳐 사라지고 나타남 */
 ::view-transition-old(root),

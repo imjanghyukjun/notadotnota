@@ -148,7 +148,7 @@ export function Site() {
   }, [])
 
   /* ---------- 마우스 → 가장 가까운 대상의 왼쪽 위 모서리까지 선 ----------
-     처음 화면: 메뉴 버튼 / 그래픽 디자인 목록: 작업 이미지
+     처음 화면: 메뉴 버튼 왼쪽 위 / 그래픽 디자인 목록: 작업 이미지 정중앙
      선 색은 뒤 배경과 반전 (app/site.css 의 .jh-path) */
   useEffect(() => {
     if (view !== 'home' && view !== 'design') return
@@ -192,8 +192,10 @@ export function Site() {
       const r = best as DOMRect
       path.setAttribute('x1', String(x))
       path.setAttribute('y1', String(y))
-      path.setAttribute('x2', String(r.left))
-      path.setAttribute('y2', String(r.top)) // 왼쪽 위 모서리
+      // 처음 화면: 버튼 왼쪽 위 모서리 / 그래픽 디자인 목록: 이미지 정중앙
+      const atCenter = view === 'design'
+      path.setAttribute('x2', String(atCenter ? r.left + r.width / 2 : r.left))
+      path.setAttribute('y2', String(atCenter ? r.top + r.height / 2 : r.top))
       path.style.opacity = '1'
     }
     const request = () => {
