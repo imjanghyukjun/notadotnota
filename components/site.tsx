@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { projects } from '@/lib/projects'
 import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/contact'
 
@@ -94,7 +95,7 @@ export function Site() {
 
   /* ---------- 주소(#) ↔ 화면 ---------- */
   useEffect(() => {
-    const sync = () => {
+    const apply = () => {
       const next = readHash()
       const prev = lastView.current
       // 목록 ↔ 상세 사이에선 스크롤 위치 유지, 그 외에는 맨 위로
@@ -105,7 +106,20 @@ export function Site() {
       setView(next.view)
       setIndex(next.index)
     }
-    sync()
+
+    // 화면 전환: 이전 화면이 사라지면서 다음 화면이 겹쳐 나타나는 페이드
+    // (지원 브라우저: 크롬·사파리 18+ / 그 외에는 site.css 의 페이드인으로 대체)
+    const sync = () => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+      if (doc.startViewTransition && !reduce) {
+        doc.startViewTransition(() => flushSync(apply))
+      } else {
+        apply()
+      }
+    }
+
+    apply() // 처음 열 때는 전환 없이
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])

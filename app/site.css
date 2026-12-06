@@ -261,6 +261,33 @@ html, body { background: var(--jh-bg); }
 }
 .jh-media + .jh-media { margin-top: 0; }   /* 이미지 사이 간격 없음 */
 
+/* ---------- 화면 전환 (부드럽게) ----------
+   --jh-fade : 전환 시간. 길수록 느긋하게 */
+:root { --jh-fade: .55s; --jh-ease: cubic-bezier(.4, 0, .2, 1); }
+
+/* 크롬·사파리: 이전 화면과 다음 화면이 겹쳐 사라지고 나타남 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--jh-fade);
+  animation-timing-function: var(--jh-ease);
+}
+
+/* 그 외 브라우저: 새로 나타나는 부분만 페이드인 */
+@keyframes jh-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@supports not (view-transition-name: none) {
+  .jh[data-view="about"] .jh-about,
+  .jh[data-view="design"] .jh-list--design,
+  .jh[data-view="photo"] .jh-list--photo,
+  .jh[data-view="detail"] .jh-paper,
+  .jh[data-view="detail"] .jh-detail {
+    animation: jh-fade-in var(--jh-fade) var(--jh-ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
 /* ---------- 그리드 확인용 (G) ---------- */
 .jh-grid {
   position: fixed; inset: 0; z-index: 100; pointer-events: none;
