@@ -150,9 +150,9 @@ const rawImageList: RawItem[] = [
     series: ['design/silnun/01.jpg'],
     category: 'design',
     titleKo: '실눈뜨기',
-    year: '2026, 전기양(이윤정, 정지윤)',
-    mediaKo: '책, 디지털 프린팅, 무선제본, 150x200mm, 144p.',
-    descriptionKo: '전기양(이윤정, 정지윤)의 2026 아트콜라이더 결과보고를 위한 책.',
+    year: '2026',
+    mediaKo: '책, 오프셋 인쇄, 무선제본, 덧표지, 150×200mm, 144p.',
+    descriptionKo: '',
   },
   // NoKangaroos (새 작업)
   {
