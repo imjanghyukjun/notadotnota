@@ -89,8 +89,8 @@ html, body { background: var(--jh-bg); }
 
 
 
-/* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼 선 ---------- */
-.jh { --jh-path-w: 0.4pt; --jh-path-color: var(--jh-fg); }   /* 선 두께, 선 색 */
+/* ---------- 마우스 → 가장 가까운 대상(메뉴 버튼 / 작업 이미지) 선 ---------- */
+.jh { --jh-path-w: 0.4pt; }   /* 선 두께 */
 .jh-path {
   position: fixed;
   inset: 0;
@@ -99,9 +99,10 @@ html, body { background: var(--jh-bg); }
   z-index: 25;            /* 메뉴(20) 위 — 버튼 왼쪽 끝에 정확히 닿도록 */
   pointer-events: none;
   overflow: visible;
+  mix-blend-mode: difference;   /* 선 색이 뒤 배경과 반전: 검은 이미지 위 흰 선, 밝은 곳 위 검은 선 */
 }
 .jh-path line {
-  stroke: var(--jh-path-color);
+  stroke: #fff;           /* difference 와 함께 쓰면 '반전색'이 됨 */
   stroke-width: var(--jh-path-w);
   stroke-linecap: round;
   transition: opacity .3s;

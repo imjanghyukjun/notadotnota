@@ -147,19 +147,27 @@ export function Site() {
     return () => window.removeEventListener('resize', layout)
   }, [])
 
-  /* ---------- 처음 화면: 마우스 → 가장 가까운 메뉴 버튼의 왼쪽 위 모서리까지 선 ---------- */
+  /* ---------- 마우스 → 가장 가까운 대상의 왼쪽 위 모서리까지 선 ----------
+     처음 화면: 메뉴 버튼 / 그래픽 디자인 목록: 작업 이미지
+     선 색은 뒤 배경과 반전 (app/site.css 의 .jh-path) */
   useEffect(() => {
-    if (view !== 'home') return
+    if (view !== 'home' && view !== 'design') return
     if (!window.matchMedia('(hover: hover)').matches) return // 터치 기기는 없음
     let frame = 0
     let x = 0
     let y = 0
+    let hasPointer = false
+
+    const targets = (): Element[] =>
+      view === 'home'
+        ? Array.from(lineRef.current?.querySelectorAll('a') ?? [])
+        : Array.from(document.querySelectorAll('.jh-list--design .jh-item'))
 
     const draw = () => {
       frame = 0
       const path = pathRef.current
       const line = lineRef.current
-      if (!path || !line) return
+      if (!path || !line || !hasPointer) return
       // 마우스가 메뉴 글자 상자 위에 있으면 선 숨김
       const box = line.getBoundingClientRect()
       if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
@@ -168,10 +176,10 @@ export function Site() {
       }
       let best: DOMRect | null = null
       let bestD = Infinity
-      line.querySelectorAll('a').forEach((a) => {
-        const r = a.getClientRects()[0]
-        if (!r) return
-        // 버튼 상자에서 마우스까지 가장 가까운 거리
+      for (const el of targets()) {
+        const r = el.getClientRects()[0]
+        if (!r) continue
+        // 대상 상자에서 마우스까지 가장 가까운 거리
         const dx = Math.max(r.left - x, 0, x - r.right)
         const dy = Math.max(r.top - y, 0, y - r.bottom)
         const d = Math.hypot(dx, dy)
@@ -179,28 +187,35 @@ export function Site() {
           bestD = d
           best = r
         }
-      })
+      }
       if (!best) return
       const r = best as DOMRect
       path.setAttribute('x1', String(x))
       path.setAttribute('y1', String(y))
       path.setAttribute('x2', String(r.left))
-      path.setAttribute('y2', String(r.top)) // 버튼 왼쪽 위 모서리
+      path.setAttribute('y2', String(r.top)) // 왼쪽 위 모서리
       path.style.opacity = '1'
+    }
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(draw)
     }
 
     const onMove = (e: PointerEvent) => {
       x = e.clientX
       y = e.clientY
-      if (!frame) frame = requestAnimationFrame(draw)
+      hasPointer = true
+      request()
     }
     const onLeave = () => {
+      hasPointer = false
       if (pathRef.current) pathRef.current.style.opacity = '0'
     }
     window.addEventListener('pointermove', onMove)
+    window.addEventListener('scroll', request, { passive: true }) // 스크롤로 목록이 움직여도 따라감
     document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', request)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       cancelAnimationFrame(frame)
     }
@@ -264,7 +279,7 @@ export function Site() {
       </nav>
 
       {/* ---------- 처음 화면: 마우스와 메뉴를 잇는 선 ---------- */}
-      {view === 'home' && (
+      {(view === 'home' || view === 'design') && (
         <svg className="jh-path" aria-hidden>
           <line ref={pathRef} style={{ opacity: 0 }} />
         </svg>
