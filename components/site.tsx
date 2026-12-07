@@ -253,10 +253,11 @@ export function Site() {
       <h1 className="sr-only">장혁준 Jang Hyukjun</h1>
 
       {/* ---------- 메뉴 ---------- */}
+      {/* 처음으로 가는 ← : 메뉴 밖에 따로 두어 뒤 배경과 반전되게 (app/site.css) */}
+      <a className="jh-home-back" href="#" aria-label="처음으로">
+        ←
+      </a>
       <nav className="jh-nav">
-        <a className="jh-back" href="#" aria-label="처음으로">
-          ←
-        </a>
         <span className="jh-nav__line" ref={lineRef}>
           <a href="#about" className={on('about')}>
             <span lang="ko">장혁준</span> <span className="jh-en">Jang Hyukjun</span>
