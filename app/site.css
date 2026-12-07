@@ -43,6 +43,8 @@ html, body { background: var(--jh-bg); }
 /* 상세 페이지: 전시 설명 원본 — 검정 40% */
 .jh { --jh-exhibit-opacity: .4; }
 .jh .jh-exhibit { color: rgb(0 0 0 / var(--jh-exhibit-opacity)); }
+.jh .jh-exhibit strong { font-weight: 500; }             /* 추가 설명 제목 (전시 이름) */
+.jh .jh-exhibit a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 
 
 /* 단 너비 */

@@ -23,8 +23,12 @@ export type Project = {
   media: string
   /** 상세 페이지: 작품 설명 */
   text: string
-  /** 상세 페이지: 전시 설명 원본 (흐리게 표시) */
+  /** 상세 페이지: 추가 설명 (흐리게 표시) */
   exhibit: string
+  /** 추가 설명 첫 줄 제목 (굵게) */
+  exhibitTitle: string
+  /** 추가 설명 아래 링크 */
+  links: { label: string; url: string }[]
   /** 목록에서 차지할 단 수 (비워두면 자동) */
   cols?: number
 }
@@ -47,8 +51,12 @@ type RawItem = {
   year?: string
   mediaKo?: string
   descriptionKo?: string
-  /** 전시 설명 원본 — 설명 아래 흐리게 표시 (전시 포스터·디자인일 때) */
+  /** 추가 설명 — 설명 아래 흐리게 표시 */
   exhibitKo?: string
+  /** 추가 설명 첫 줄 제목 — 굵게 (예: 전시 이름) */
+  exhibitTitleKo?: string
+  /** 추가 설명 아래 링크 — 예: [{ label: 'Buy', url: 'https://…' }] */
+  links?: { label: string; url: string }[]
   /** 목록에서 차지할 단 수 — 2, 3, 4, 5 … (비워두면 자동) */
   cols?: number
 }
@@ -56,8 +64,9 @@ type RawItem = {
 const rawImageList: RawItem[] = [
   // --- 그래픽 디자인 ---
   // 순서를 바꾸려면 { ... } 덩어리째 위아래로 옮기면 됩니다.
-  // 이미지는 public/projects/img/design/<폴더>/ (scripts/import-design-images.sh 로 복사)
+  // 이미지는 public/projects/img/design/<폴더>/
   // thumb = 목록에 보일 대표 이미지, series = 상세 페이지 이미지
+  // exhibitTitleKo / exhibitKo / links = 회색 추가 설명 (제목은 굵게)
 
   // 명함
   {
@@ -68,15 +77,57 @@ const rawImageList: RawItem[] = [
     mediaKo: '',
     descriptionKo: '',
   },
+  // 실눈뜨기
+  {
+    thumb: 'design/silnun/thumb.jpg',
+    series: ['design/silnun/01.jpg'],
+    category: 'design',
+    titleKo: '실눈뜨기\n촉각적 환경: 시각중심주의 너머의 햅틱과 감각·공간 연구\nAt the Height of the Hand: Haptics Beyond Ocularcentrism',
+    year: '2026.11',
+    mediaKo: '책, 디지털 프린팅, 무선제본, 덧표지, 150×200mm, 144p',
+    descriptionKo: '콜렉티브 전기양(이윤정, 정지윤)의 출판물',
+    exhibitKo: '아티스틱 리서치 | 전기양(이윤정, 정지윤)\n디자인 | 콜렉티브 매듭\n아카이브 | 장혁준',
+  },
+  // XXX 표시제한
+  {
+    series: ['design/under-erasure/01.jpg'],
+    category: 'design',
+    titleKo: 'XXX 표시제한 Under Erasure',
+    year: '2026.11',
+    mediaKo: '포스터, 디지털 프린팅, 420×594mm',
+    descriptionKo: '전시 《XXX 표시제한 Under Erasure》의 포스터',
+  },
+  // 문단
+  {
+    series: ['design/paragraph/01.jpg'],
+    category: 'design',
+    titleKo: '문단',
+    year: '2026.09',
+    mediaKo: '포스터, 디지털 인쇄, 594×841mm',
+    descriptionKo: '전시 《책으로부터》 참여작',
+    exhibitTitleKo: '책으로부터',
+    exhibitKo: '주최: 의정부문화관광재단\n주관: 서울국제도서전\n일정: 2026.9.17~10.30, 10:00~18:00 (화수목금토 운영)\n장소: 의정부문화역 이음 (경기도 의정부시 평화로 525 의정부역 4층)\n전시협찬: 한국공예·디자인문화진흥원 한국출판협동조합\n기획 및 디자인: 나준흠, 성연우, 송주연, 한재원',
+  },
   // 간바레
   {
     thumb: 'design/ganbare/thumb.jpg',
     series: ['design/ganbare/01.jpg', 'design/ganbare/02.jpg'],
     category: 'design',
     titleKo: '간바레 Ganbare ガンバレ！',
-    year: '2026, 장혁준 Jang Hyukjun',
-    mediaKo: '책, 디지털 프린팅, 무선제본, 120x155mm, 148p.',
-    descriptionKo: '2026년 교토 마라톤을 달리며 응원을 모았다. 간바레-콜렉션이다.',
+    year: '2026.08',
+    mediaKo: '책, 디지털 프린팅, 무선제본, 120×155mm, 148p',
+    descriptionKo: '2026년 교토 마라톤을 달리며 응원을 모았다.\n간바레-콜렉션이다.',
+  },
+  // 리핏 데님
+  {
+    series: ['design/refit-denim/01.jpg'],
+    category: 'design',
+    titleKo: '리핏 데님 Refit Denim',
+    year: '2026.05',
+    mediaKo: '포스터, fluo print(UV10), 420×594mm',
+    descriptionKo: '전시 《페이퍼 바이 페이퍼 2026》 참여작',
+    exhibitTitleKo: '페이퍼 바이 페이퍼 2026',
+    exhibitKo: '주최: 두성종이\n주관: 바인엑스트라칼라\n일정: 2026.6.15~7.16, 10:00~17:00 (주말 및 공휴일 휴관)\n장소: 인더페이퍼 을지로 (서울 중구 을지로28번길 15, 2층)',
   },
   // 몸을 건너는 몸 — 도록
   {
@@ -84,123 +135,76 @@ const rawImageList: RawItem[] = [
     series: ['design/crossing-bodies-book/01.jpg', 'design/crossing-bodies-book/02.jpg', 'design/crossing-bodies-book/03.mp4'],
     category: 'design',
     titleKo: '몸을 건너는 몸 Crossing Bodies',
-    year: '2026, 콜렉티브 매듭 Collective Maedeup',
-    mediaKo: '책, 디지털 프린팅, 무선제본, 135x210mm, 292p.',
-    descriptionKo: '콜렉티브 매듭 Collective Maedeup의 전시 《몸을 건너는 몸 Crossing Bodies》과 연계하여 출판되었다.',
-  },
-  // 몸을 건너는 몸 — 리플렛
-  {
-    series: ['design/crossing-bodies-leaflet/01.jpg', 'design/crossing-bodies-leaflet/02.jpg'],
-    category: 'design',
-    titleKo: '몸을 건너는 몸 Crossing Bodies',
-    year: '2026',
-    mediaKo: '리플렛, 디지털 프린팅, 3단 접지, 140x297mm.',
-    descriptionKo: '전시 《몸을 건너는 몸 Crossing Bodies》의 리플렛이다.',
+    year: '2026.04',
+    mediaKo: '책, 디지털 프린팅, 무선제본, 덧표지, 135×210mm, 292p',
+    descriptionKo: '전시 《몸을 건너는 몸 Crossing Bodies》의 도록',
   },
   // 몸을 건너는 몸 — 포스터
   {
     series: ['design/crossing-bodies-poster/01.jpg'],
     category: 'design',
     titleKo: '몸을 건너는 몸 Crossing Bodies',
-    year: '2026',
-    mediaKo: '포스터, 디지털 프린팅, 420x594mm.',
-    descriptionKo: '전시 《몸을 건너는 몸 Crossing Bodies》의 포스터이다.',
+    year: '2026.04',
+    mediaKo: '포스터, 디지털 프린팅, 420×594mm',
+    descriptionKo: '전시 《몸을 건너는 몸 Crossing Bodies》의 포스터',
   },
-  // 리핏 데님
+  // 몸을 건너는 몸 — 리플렛
   {
-    series: ['design/refit-denim/01.jpg'],
+    series: ['design/crossing-bodies-leaflet/01.jpg', 'design/crossing-bodies-leaflet/02.jpg'],
     category: 'design',
-    titleKo: '리핏 데님 Refit Denim',
-    year: '2026',
-    mediaKo: '포스터, fluo print(UV10), 420x594mm.',
-    descriptionKo: '전시 《페이퍼 바이 페이퍼 2026》 참여작이다.\n\n파쇄된 원단 조각이 투입되어 실로 짜이기 전까지의 재생 공정 도면. [1]: 원단 조각(‘리핏 데님’에는 데님 폐기물 40%가 포함된다)을 투입한다. [2]~[9]: 낙면(솜 부스러기, 리핏의 재료로서 질감을 형성한다)이 발생한다. [리핏 데님]: 섬유 가공 부산물로 만들어진 재생지, 비목재지다.',
-    exhibitKo: '《페이퍼 바이 페이퍼 2026》는 두성종이와 바인엑스트라칼라, 그리고 16명의 참여 디자이너가 함께하는 전시입니다. 참여 디자이너는 두성종이 인더페이퍼의 종이를 탐색하고 선정한 뒤, 참여자 간 공유의 과정을 통해 새 종이를 부여받아 관련 정서와 정보를 차용해 하나의 포스터를 완성하게 됩니다.',
+    titleKo: '몸을 건너는 몸 Crossing Bodies',
+    year: '2026.04',
+    mediaKo: '리플렛, 디지털 프린팅, 3단 접지, 140×297mm',
+    descriptionKo: '전시 《몸을 건너는 몸 Crossing Bodies》의 리플렛',
   },
-  // 문단
+  // 집게 Pinza (새 작업 — 임시 이미지)
   {
-    series: ['design/paragraph/01.jpg'],
+    series: ['design/pinza/01.jpg'],
     category: 'design',
-    titleKo: '문단',
-    year: '2026',
-    mediaKo: '포스터',
-    descriptionKo: '전시 《책으로부터》 참여작이다.\n\n문단과 포스터는 대체로 어려움 없이 읽히기 위해 설계된다는 점에서, 또 저마다 다른 내용과 모양을 갖는다는 점에서 상당 부분 서로 닮아 있다. 문단 하나는 그 자체로 한 장의 포스터가 될 수 있다.',
-    exhibitKo: '《책으로부터》는 《책의 자리》의 연계 프로그램으로, 책의 형태를 고민해 온 26인의 그래픽 디자이너가 ‘책을 이루는 것은 무엇인가’라는 질문에 답하는 포스터 전시다. 디자이너들은 표지, 여백, 본문 등 책을 이루는 요소를 각자의 경험으로 바라보고 저마다의 시각 언어로 다시 해석한다. 책을 만드는 이들의 시선을 따라, 우리는 익숙했던 책의 모습을 다시 들여다본다.\n\n2026. 9. 17-10. 30, 10:00-18:00, 화수목금토 운영\n경기도 의정부시 평화로 525 의정부역 4층, 의정부문화역 이음\n\n주최 의정부문화관광재단\n주관 서울국제도서전\n전시협찬 한국공예·디자인문화진흥원 한국출판협동조합\n\n기획 및 디자인\n나준흠, 성연우, 송주연, 한재원',
+    titleKo: '집게 Pinza',
+    year: '2026.04',
+    mediaKo: '포스터, 디지털 프린팅, 515×728mm',
+    descriptionKo: '전시 《Human Signal》 참여작',
+    exhibitTitleKo: 'HUMAN SIGNAL',
+    exhibitKo: '주최: Oraedorok, 송호성\n일정: 2026.4.25~4.27\n장소: 더코너 33 (서울특별시 강남구 테헤란로 51길 33 B1)',
   },
-  // Becoming — 리플렛 (새 작업)
-  {
-    series: ['design/becoming-leaflet/01.jpg', 'design/becoming-leaflet/02.jpg'],
-    category: 'design',
-    titleKo: '나아가는 것이 나아지는 것이다 Becoming',
-    year: '2026',
-    mediaKo: '',
-    descriptionKo: '전시 《나아가는 것이 나아지는 것이다 Becoming》을 위한 그래픽이다.',
-  },
-  // Becoming — 포스터 (새 작업)
+  // Becoming — 포스터
   {
     series: ['design/becoming-poster/01.jpg'],
     category: 'design',
     titleKo: '나아가는 것이 나아지는 것이다 Becoming',
-    year: '2026',
-    mediaKo: '',
-    descriptionKo: '전시 《나아가는 것이 나아지는 것이다 Becoming》을 위한 포스터이다.',
+    year: '2026.03',
+    mediaKo: '포스터, 디지털 프린팅, 420×594mm',
+    descriptionKo: '전시 《나아가는 것이 나아지는 것이다 Becoming》의 포스터',
   },
-  // 실눈뜨기
+  // Becoming — 리플렛
   {
-    thumb: 'design/silnun/thumb.jpg',
-    series: ['design/silnun/01.jpg'],
+    series: ['design/becoming-leaflet/01.jpg', 'design/becoming-leaflet/02.jpg'],
     category: 'design',
-    titleKo: '실눈뜨기',
-    year: '2026',
-    mediaKo: '책, 오프셋 인쇄, 무선제본, 덧표지, 150×200mm, 144p.',
-    descriptionKo: '',
+    titleKo: '나아가는 것이 나아지는 것이다 Becoming',
+    year: '2026.03',
+    mediaKo: '리플렛, 디지털 프린팅, 2단 접지, 148×210mm',
+    descriptionKo: '전시 《나아가는 것이 나아지는 것이다 Becoming》의 리플렛',
   },
-  // NoKangaroos (새 작업)
-  {
-    thumb: 'design/no-kangaroos/thumb.jpg',
-    series: ['design/no-kangaroos/01.jpg'],
-    category: 'design',
-    titleKo: 'No Beef, No Kangaroos, No Koalas, No Coffee, (...)',
-    year: '2026, The Farewell Party',
-    mediaKo: '책, 디지털 프린팅, 밴드 제본, 210x297mm, 112p.',
-    descriptionKo: 'TFP(The Farewell Party)의 Taipei Artbook Fair 참여를 위한 책 《No Beef, No Kangaroos, No Koalas, No Coffee, (...)》이다.',
-  },
-  // XXX 표시제한
-  {
-    series: ['design/under-erasure/01.jpg'],
-    category: 'design',
-    titleKo: 'XXX 표시제한',
-    year: '2026',
-    mediaKo: '포스터, 디지털 프린팅, 420x594mm.',
-    descriptionKo: '전시 《XXX 표시제한 Under Erasure》을 위한 포스터이다.',
-    exhibitKo: '모호한 X 아래, 세 차례의 망설임. 우리는 때로 스스로를 읽을 수 없게 하고—침묵하고, 꾀를 내어 유의미한 상황을 벗어나고—모면하고, 끝내 모든 걸 지워낼 수 없어 흔적을 남긴다—유예한다.\n\n2026. 11. 18 (수) – 11. 25 (수). 13:00 – 19:00 / 월요일 휴관.\n\n스투디야, 서울 중구 청파로 443 2동.',
-  },
-  // 랭스 (새 작업)
+  // 랭스
   {
     thumb: 'design/reims/thumb.jpg',
     series: ['design/reims/01.jpg', 'design/reims/02.jpg', 'design/reims/03.jpg', 'design/reims/04.jpg', 'design/reims/05.jpg', 'design/reims/06.jpg', 'design/reims/07.jpg'],
     category: 'design',
     titleKo: '랭스 Reims',
-    year: '2025, 장혁준 Jang Hyukjun',
-    mediaKo: '책, 오프셋 프린팅, PUR제본, 215x262mm, 336p.',
-    descriptionKo: '',
+    year: '2025.12',
+    mediaKo: '책, 오프셋 프린팅, PUR제본, 215×262mm, 336p',
+    descriptionKo: '프랑스 랭스 사진 연작을 담은 사진책',
+    links: [{ label: 'Buy', url: 'https://pisache.co.kr/product/장혁준-jang-hyukjun-reims-랭스/1896/category/42/display/1/' }],
   },
-  // 가장 검소한 언어가… (새 작업)
-  {
-    series: ['design/frugal-language/01.jpg'],
-    category: 'design',
-    titleKo: '가장 검소한 언어가 작품에 대한 가장 적절한 설명을 제공할 가능성이 높다',
-    year: '2025',
-    mediaKo: '',
-    descriptionKo: '',
-  },
-  // 우연은 없었다 (새 작업)
+  // 우연은 없었다
   {
     series: ['design/no-coincidence/01.jpg'],
     category: 'design',
-    titleKo: '우연은 없었다',
-    year: '2025',
+    titleKo: '우연은 없었다 Predestined',
+    year: '2025.07',
     mediaKo: '',
-    descriptionKo: '',
+    descriptionKo: '전시 《우연은 없었다 Predestined》의 월그래픽',
   },
 
   // --- 사진 (Photography) ---
@@ -276,6 +280,8 @@ const projectData: Omit<Project, 'maxWidth' | 'aspectRatio'>[] = rawImageList.ma
     media: item.mediaKo || '',
     text: item.descriptionKo || '',
     exhibit: item.exhibitKo || '',
+    exhibitTitle: item.exhibitTitleKo || '',
+    links: item.links || [],
     cols: item.cols,
   }
 })

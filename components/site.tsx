@@ -368,7 +368,7 @@ export function Site() {
                 ←
               </a>
               {(project.title || project.year) && (
-                <p>
+                <p className="jh-pre">
                   <Typeset text={project.title} />
                   {project.title && project.year && <br />}
                   <Typeset text={project.year} />
@@ -377,7 +377,25 @@ export function Site() {
               {project.media && <p><Typeset text={project.media} /></p>}
               {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
               {/* 전시 설명 원본: 흐리게, 문단 사이 빈 줄 없이 (app/site.css 의 --jh-exhibit-opacity) */}
-              {project.exhibit && <p className="jh-pre jh-exhibit"><Typeset text={project.exhibit.replace(/\n\s*\n/g, '\n')} /></p>}
+              {(project.exhibitTitle || project.exhibit || project.links.length > 0) && (
+                <p className="jh-pre jh-exhibit">
+                  {project.exhibitTitle && (
+                    <strong>
+                      <Typeset text={project.exhibitTitle} />
+                      {'\n'}
+                    </strong>
+                  )}
+                  {project.exhibit && <Typeset text={project.exhibit.replace(/\n\s*\n/g, '\n')} />}
+                  {project.links.map((l, i) => (
+                    <span key={l.url}>
+                      {(project.exhibitTitle || project.exhibit || i > 0) && '\n'}
+                      <a href={l.url} target="_blank" rel="noopener noreferrer">
+                        {l.label}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
             {/* 오른쪽 이미지만 스크롤 */}
             <div className="jh-detail__scroll" key={project.slug}>
