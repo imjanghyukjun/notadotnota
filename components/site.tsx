@@ -367,14 +367,22 @@ export function Site() {
               <a className="jh-back jh-back--static" href="#design" aria-label="목록으로">
                 ←
               </a>
-              {(project.title || project.year) && (
+              {/* 제목(굵게) · 연도 · 매체는 빈 줄 없이 붙여서 */}
+              {(project.title || project.year || project.media) && (
                 <p className="jh-pre">
-                  <Typeset text={project.title} />
-                  {project.title && project.year && <br />}
-                  <Typeset text={project.year} />
+                  {project.title && (
+                    <strong className="jh-title">
+                      <Typeset text={project.title} />
+                    </strong>
+                  )}
+                  {[project.year, project.media].filter(Boolean).map((line) => (
+                    <span key={line}>
+                      {'\n'}
+                      <Typeset text={line} />
+                    </span>
+                  ))}
                 </p>
               )}
-              {project.media && <p><Typeset text={project.media} /></p>}
               {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
               {/* 전시 설명 원본: 흐리게, 문단 사이 빈 줄 없이 (app/site.css 의 --jh-exhibit-opacity) */}
               {(project.exhibitTitle || project.exhibit || project.links.length > 0) && (

@@ -12,7 +12,7 @@ const inter = Inter({
 
 // Noto Sans KR 은 next/font 대신 Google Fonts 링크로 불러옴
 // (next/font + Turbopack 빌드에서 이 폰트가 실패하는 문제 회피)
-const NOTO_SANS_KR = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap'
+const NOTO_SANS_KR = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap'
 
 export const metadata: Metadata = {
   title: 'janghyukjun',
