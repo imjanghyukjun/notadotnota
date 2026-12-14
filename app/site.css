@@ -242,10 +242,10 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
 .jh[data-view="detail"] .jh-paper { display: block; }
 .jh[data-view="detail"] .jh-detail { display: flex; }
 
-/* ← 목록으로 — 제목 바로 위 줄 (제목 위치는 그대로) */
+/* ← 목록으로 — 제목 위로 한 줄 띄고 (제목 위치는 그대로) */
 .jh-close {
   position: absolute;
-  top: calc(var(--jh-detail-top) - var(--jh-lh));
+  top: calc(var(--jh-detail-top) - 2 * var(--jh-lh));
   left: var(--jh-m);
   line-height: var(--jh-lh);
   z-index: 3;
