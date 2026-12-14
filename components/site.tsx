@@ -253,19 +253,28 @@ export function Site() {
     }
   }, [view])
 
-  /* ---------- 상세 이미지: 마우스 휠(세로)로도 좌우 스크롤 ---------- */
-  useEffect(() => {
+  /* ---------- 상세 이미지 슬라이드: 이전/다음 ---------- */
+  const [slide, setSlide] = useState(0)
+  useEffect(() => setSlide(0), [index])
+  const goSlide = useCallback((d: number) => {
     const el = stripRef.current
-    if (!el || view !== 'detail') return
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return // 트랙패드 좌우 스크롤은 그대로
-      if (el.scrollWidth <= el.clientWidth) return
-      e.preventDefault()
-      el.scrollLeft += e.deltaY
+    if (!el) return
+    const n = el.children.length
+    if (n < 2) return
+    const i = Math.round(el.scrollLeft / el.clientWidth)
+    const next = (i + d + n) % n // 끝에서 다음 → 처음으로
+    el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
+  }, [])
+  // 키보드 ← → 로도 넘기기
+  useEffect(() => {
+    if (view !== 'detail') return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') goSlide(1)
+      if (e.key === 'ArrowLeft') goSlide(-1)
     }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [view, index])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view, goSlide])
 
   /* ---------- 상세 열려 있을 때 뒤 페이지 스크롤 막기 ---------- */
   useEffect(() => {
@@ -423,58 +432,77 @@ export function Site() {
               ( X )
             </a>
 
-            {/* 글: 위쪽, 좌우 두 칸 */}
-            <div className="jh-detail__head">
-              {/* 왼쪽: 제목(굵게) · 연도 · 매체 */}
-              <div className="jh-detail__col">
-                {(project.title || project.year || project.media) && (
-                  <p className="jh-pre">
-                    {project.title && (
-                      <strong className="jh-title">
-                        <Typeset text={project.title} />
-                      </strong>
-                    )}
-                    {[project.year, project.media].filter(Boolean).map((line) => (
-                      <span key={line}>
-                        {'\n'}
-                        <Typeset text={line} />
-                      </span>
-                    ))}
-                  </p>
+            {/* 1단: 제목(굵게) · 연도 */}
+            <div className="jh-detail__c1">
+              <p className="jh-pre">
+                {project.title && (
+                  <strong className="jh-title">
+                    <Typeset text={project.title} />
+                  </strong>
                 )}
-              </div>
-              {/* 오른쪽: 설명 · 회색 추가 설명 */}
-              <div className="jh-detail__col">
-                {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
-                {(project.exhibitTitle || project.exhibit || project.links.length > 0) && (
-                  <p className="jh-pre jh-exhibit">
-                    {project.exhibitTitle && (
-                      <strong>
-                        <Typeset text={project.exhibitTitle} />
-                        {'\n'}
-                      </strong>
-                    )}
-                    {project.exhibit && <Typeset text={project.exhibit.replace(/\n\s*\n/g, '\n')} />}
-                    {project.links.map((l, i) => (
-                      <span key={l.url}>
-                        {(project.exhibitTitle || project.exhibit || i > 0) && '\n'}
-                        <a href={l.url} target="_blank" rel="noopener noreferrer">
-                          {l.label}
-                        </a>
-                      </span>
-                    ))}
-                  </p>
+                {project.year && (
+                  <>
+                    {project.title && '\n'}
+                    <Typeset text={project.year} />
+                  </>
                 )}
-              </div>
+              </p>
             </div>
 
-            {/* 이미지: 아래쪽 꽉 채우고 좌우로 스크롤 */}
-            <div className="jh-detail__strip" key={project.slug} ref={stripRef}>
-              {detailImages.map((src, i) => (
-                <div className="jh-media" key={src}>
-                  <Media src={src} alt={`${project.title} ${i + 1}`} eager={i < 2} />
-                </div>
-              ))}
+            {/* 2단: 매체 · (띄고) 설명 · (띄고) 회색 추가 설명 */}
+            <div className="jh-detail__c2">
+              {project.media && <p className="jh-pre"><Typeset text={project.media} /></p>}
+              {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
+              {(project.exhibitTitle || project.exhibit || project.links.length > 0) && (
+                <p className="jh-pre jh-exhibit">
+                  {project.exhibitTitle && (
+                    <strong>
+                      <Typeset text={project.exhibitTitle} />
+                      {'\n'}
+                    </strong>
+                  )}
+                  {project.exhibit && <Typeset text={project.exhibit.replace(/\n\s*\n/g, '\n')} />}
+                  {project.links.map((l, i) => (
+                    <span key={l.url}>
+                      {(project.exhibitTitle || project.exhibit || i > 0) && '\n'}
+                      <a href={l.url} target="_blank" rel="noopener noreferrer">
+                        {l.label}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+
+            {/* 3–4단: 이미지 슬라이드 (마우스 올리면 ← → 버튼, 누르면 다음 이미지) */}
+            <div className="jh-slider" key={project.slug}>
+              <div
+                className="jh-slider__track"
+                ref={stripRef}
+                onScroll={(e) => {
+                  const el = e.currentTarget
+                  setSlide(Math.round(el.scrollLeft / el.clientWidth))
+                }}
+              >
+                {detailImages.map((src, i) => (
+                  <div className="jh-slide" key={src}>
+                    <Media src={src} alt={`${project.title} ${i + 1}`} eager={i < 2} />
+                  </div>
+                ))}
+              </div>
+              {detailImages.length > 1 && (
+                <>
+                  <button type="button" className="jh-slider__btn is-prev" aria-label="이전 이미지" onClick={() => goSlide(-1)}>
+                    <span>←</span>
+                  </button>
+                  <button type="button" className="jh-slider__btn is-next" aria-label="다음 이미지" onClick={() => goSlide(1)}>
+                    <span>→</span>
+                  </button>
+                  <span className="jh-slider__count">
+                    {slide + 1} / {detailImages.length}
+                  </span>
+                </>
+              )}
             </div>
           </>
         )}

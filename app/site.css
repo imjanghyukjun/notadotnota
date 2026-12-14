@@ -242,44 +242,98 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
 .jh[data-view="detail"] .jh-paper { display: block; }
 .jh[data-view="detail"] .jh-detail { display: flex; }
 
-/* ( X ) 닫기 */
+/* ( X ) 닫기 — 맨 위 가운데, 이미지 칸 바로 왼쪽에 붙여서 */
 .jh-close {
   position: absolute;
   top: var(--jh-m);
-  left: 50%;
-  transform: translateX(-50%);
+  left: calc(var(--jh-vw) / 2 - var(--jh-g) / 2);
+  transform: translateX(-100%);
   white-space: nowrap;
-  z-index: 1;
+  z-index: 3;
 }
 
-/* 글: 좌우 두 칸 (오른쪽 칸은 6단에서 시작) */
-.jh-detail__head {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: var(--jh-g);
-  padding: calc(var(--jh-m) + 2 * var(--jh-lh)) var(--jh-m) var(--jh-lh);
-  max-height: 55vh;            /* 글이 아주 길면 글 영역 안에서만 스크롤 */
+/* 4단 그리드: 1단 제목·연도 / 2단 매체·설명 / 3–4단 이미지 */
+.jh {
+  --jh-q: calc((var(--jh-vw) - 2 * var(--jh-m) - 3 * var(--jh-g)) / 4);   /* 한 단 폭 */
+  --jh-detail-top: calc(var(--jh-m) + 2 * var(--jh-lh));
+}
+.jh-detail__c1,
+.jh-detail__c2 {
+  position: absolute;
+  top: var(--jh-detail-top);
+  width: var(--jh-q);
+  max-height: calc(100vh - var(--jh-detail-top) - var(--jh-m));   /* 길면 칸 안에서만 스크롤 */
   overflow-y: auto;
   scrollbar-width: none;
 }
-.jh-detail__head::-webkit-scrollbar { display: none; }
-.jh-detail__col { min-width: 0; }
+.jh-detail__c1::-webkit-scrollbar, .jh-detail__c2::-webkit-scrollbar { display: none; }
+.jh-detail__c1 { left: var(--jh-m); }
+.jh-detail__c2 { left: calc(var(--jh-m) + var(--jh-q) + var(--jh-g)); }
 
-/* 이미지: 남은 높이를 꽉 채우고 좌우로 스크롤 */
-.jh-detail__strip {
-  flex: 1 1 auto;
-  min-height: 0;
+/* 3–4단: 이미지 슬라이드 (위아래·오른쪽 끝까지 꽉) */
+.jh-slider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: calc(var(--jh-vw) / 2 + var(--jh-g) / 2);
+  background: #000;          /* 이미지 비율이 칸과 달라 남는 부분은 검정 */
+}
+.jh-slider__track {
+  height: 100%;
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-snap-type: x mandatory;
   overscroll-behavior: contain;
+  scrollbar-width: none;
 }
-.jh-detail__strip .jh-media { flex: 0 0 auto; height: 100%; }
-.jh-detail__strip .jh-media:first-child { margin-left: auto; }   /* 이미지가 화면보다 좁으면 가운데 */
-.jh-detail__strip .jh-media:last-child { margin-right: auto; }
-.jh .jh-detail__strip .jh-media img,
-.jh .jh-detail__strip .jh-media video { height: 100%; width: auto; max-width: none; }
+.jh-slider__track::-webkit-scrollbar { display: none; }
+.jh-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+}
+.jh .jh-slide img,
+.jh .jh-slide video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;      /* 작품이 잘리지 않게 칸 안에 꽉 */
+  background: none;
+}
+
+/* 이전 / 다음: 마우스를 올리면 나타남. 왼쪽 1/3 = 이전, 나머지 = 다음 */
+.jh-slider__btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: #fff;
+  mix-blend-mode: difference;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .25s var(--jh-ease);
+  display: flex;
+  align-items: center;
+}
+.jh-slider__btn.is-prev { left: 0; width: 33%; justify-content: flex-start; padding-left: var(--jh-m); }
+.jh-slider__btn.is-next { right: 0; width: 67%; justify-content: flex-end; padding-right: var(--jh-m); }
+.jh-slider:hover .jh-slider__btn { opacity: 1; }
+.jh-slider__count {
+  position: absolute;
+  right: var(--jh-m);
+  bottom: var(--jh-m);
+  color: #fff;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity .25s var(--jh-ease);
+  pointer-events: none;
+}
+.jh-slider:hover .jh-slider__count { opacity: 1; }
 
 /* ---------- 이메일 복사 표시 ---------- */
 .jh-mail-wrap { position: relative; }
@@ -365,9 +419,19 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
   .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
   .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
 
-  /* 모바일 상세: 글은 한 칸으로 쌓고, 이미지는 높이 70%로 좌우 스크롤 */
+  /* 모바일 상세: 1단 → 2단 → 이미지 순서로 쌓고, 이미지는 손으로 밀어 넘기기 */
   .jh[data-view="detail"] .jh-paper { background: var(--jh-paper); }
   .jh-detail { overflow-y: auto; }
-  .jh-detail__head { grid-template-columns: 1fr; max-height: none; overflow: visible; row-gap: var(--jh-lh); }
-  .jh-detail__strip { flex: 0 0 auto; height: 70vh; }
+  .jh-detail__c1, .jh-detail__c2 {
+    position: static;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    margin: 0 var(--jh-m) var(--jh-lh);
+  }
+  .jh-detail__c1 { margin-top: var(--jh-detail-top); }
+  .jh-slider { position: relative; left: auto; height: 70vh; }
+  .jh-close { left: 50%; transform: translateX(-50%); }
+  .jh-slider__btn { display: none; }
+  .jh-slider__count { opacity: 1; }
 }
