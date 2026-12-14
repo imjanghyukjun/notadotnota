@@ -78,6 +78,22 @@ function Typeset({ text }: { text: string }) {
   )
 }
 
+/* 클립보드 API 가 안 될 때 쓰는 예전 방식 복사 */
+function fallbackCopy(text: string) {
+  const t = document.createElement('textarea')
+  t.value = text
+  t.style.position = 'fixed'
+  t.style.opacity = '0'
+  document.body.appendChild(t)
+  t.select()
+  let ok = false
+  try {
+    ok = document.execCommand('copy')
+  } catch {}
+  t.remove()
+  return ok
+}
+
 export function Site() {
   const [view, setView] = useState<View>('home')
   const [index, setIndex] = useState(-1)
@@ -90,7 +106,21 @@ export function Site() {
   }
   const lastView = useRef<View>('home')
   const lineRef = useRef<HTMLSpanElement>(null)
-  const detailTextRef = useRef<HTMLDivElement>(null)
+  const stripRef = useRef<HTMLDivElement>(null)
+  // 이메일 누르면 복사 → 'copied' 표시
+  const [copied, setCopied] = useState(false)
+  const copyTimer = useRef<number | undefined>(undefined)
+  const copyEmail = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const done = () => {
+      setCopied(true)
+      window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1600)
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(EMAIL).then(done, () => fallbackCopy(EMAIL) && done())
+    } else if (fallbackCopy(EMAIL)) done()
+  }
   const pathRef = useRef<SVGLineElement>(null)
 
   /* ---------- 주소(#) ↔ 화면 ---------- */
@@ -223,6 +253,20 @@ export function Site() {
     }
   }, [view])
 
+  /* ---------- 상세 이미지: 마우스 휠(세로)로도 좌우 스크롤 ---------- */
+  useEffect(() => {
+    const el = stripRef.current
+    if (!el || view !== 'detail') return
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return // 트랙패드 좌우 스크롤은 그대로
+      if (el.scrollWidth <= el.clientWidth) return
+      e.preventDefault()
+      el.scrollLeft += e.deltaY
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [view, index])
+
   /* ---------- 상세 열려 있을 때 뒤 페이지 스크롤 막기 ---------- */
   useEffect(() => {
     // 상세가 열리면 뒤 목록 스크롤 잠금
@@ -272,7 +316,13 @@ export function Site() {
           </a>
           {/* 이메일: 모바일에서는 숨김 → 소개(장혁준)로 이동 */}
           <span className="jh-sep jh-mail">{' ( '}</span>
-          <a className="jh-mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          {/* 이메일: 누르면 복사, 아래에 copied 표시 */}
+          <span className="jh-mail jh-mail-wrap">
+            <a href={`mailto:${EMAIL}`} onClick={copyEmail}>
+              {EMAIL}
+            </a>
+            {copied && <span className="jh-copied">copied</span>}
+          </span>
           {/* 인스타그램: 모바일에서는 숨김 (app/site.css) */}
           <span className="jh-sep jh-insta">{' ( '}</span>
           <a className="jh-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
@@ -303,7 +353,12 @@ export function Site() {
             {/* 모바일에서만: 메뉴에서 뺀 이메일·인스타그램 */}
             <span className="jh-mobile-only">
               <br />
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+              <span className="jh-mail-wrap">
+                <a href={`mailto:${EMAIL}`} onClick={copyEmail}>
+                  {EMAIL}
+                </a>
+                {copied && <span className="jh-copied">copied</span>}
+              </span>
               <br />
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
                 instagram@{INSTAGRAM_HANDLE}
@@ -363,57 +418,63 @@ export function Site() {
       <section className="jh-detail" aria-hidden={!project}>
         {project && (
           <>
-            <div className="jh-detail__text" ref={detailTextRef}>
-              <a className="jh-back jh-back--static" href="#design" aria-label="목록으로">
-                ←
-              </a>
-              {/* 제목(굵게) · 연도 · 매체는 빈 줄 없이 붙여서 */}
-              {(project.title || project.year || project.media) && (
-                <p className="jh-pre">
-                  {project.title && (
-                    <strong className="jh-title">
-                      <Typeset text={project.title} />
-                    </strong>
-                  )}
-                  {[project.year, project.media].filter(Boolean).map((line) => (
-                    <span key={line}>
-                      {'\n'}
-                      <Typeset text={line} />
-                    </span>
-                  ))}
-                </p>
-              )}
-              {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
-              {/* 전시 설명 원본: 흐리게, 문단 사이 빈 줄 없이 (app/site.css 의 --jh-exhibit-opacity) */}
-              {(project.exhibitTitle || project.exhibit || project.links.length > 0) && (
-                <p className="jh-pre jh-exhibit">
-                  {project.exhibitTitle && (
-                    <strong>
-                      <Typeset text={project.exhibitTitle} />
-                      {'\n'}
-                    </strong>
-                  )}
-                  {project.exhibit && <Typeset text={project.exhibit.replace(/\n\s*\n/g, '\n')} />}
-                  {project.links.map((l, i) => (
-                    <span key={l.url}>
-                      {(project.exhibitTitle || project.exhibit || i > 0) && '\n'}
-                      <a href={l.url} target="_blank" rel="noopener noreferrer">
-                        {l.label}
-                      </a>
-                    </span>
-                  ))}
-                </p>
-              )}
-            </div>
-            {/* 오른쪽 이미지만 스크롤 */}
-            <div className="jh-detail__scroll" key={project.slug}>
-              <div className="jh-detail__images">
-                {detailImages.map((src, i) => (
-                  <div className="jh-media" key={src}>
-                    <Media src={src} alt={`${project.title} ${i + 1}`} eager={i === 0} />
-                  </div>
-                ))}
+            {/* 닫기: 화면 위 가운데 */}
+            <a className="jh-close" href="#design" aria-label="닫기">
+              ( X )
+            </a>
+
+            {/* 글: 위쪽, 좌우 두 칸 */}
+            <div className="jh-detail__head">
+              {/* 왼쪽: 제목(굵게) · 연도 · 매체 */}
+              <div className="jh-detail__col">
+                {(project.title || project.year || project.media) && (
+                  <p className="jh-pre">
+                    {project.title && (
+                      <strong className="jh-title">
+                        <Typeset text={project.title} />
+                      </strong>
+                    )}
+                    {[project.year, project.media].filter(Boolean).map((line) => (
+                      <span key={line}>
+                        {'\n'}
+                        <Typeset text={line} />
+                      </span>
+                    ))}
+                  </p>
+                )}
               </div>
+              {/* 오른쪽: 설명 · 회색 추가 설명 */}
+              <div className="jh-detail__col">
+                {project.text && <p className="jh-pre"><Typeset text={project.text} /></p>}
+                {(project.exhibitTitle || project.exhibit || project.links.length > 0) && (
+                  <p className="jh-pre jh-exhibit">
+                    {project.exhibitTitle && (
+                      <strong>
+                        <Typeset text={project.exhibitTitle} />
+                        {'\n'}
+                      </strong>
+                    )}
+                    {project.exhibit && <Typeset text={project.exhibit.replace(/\n\s*\n/g, '\n')} />}
+                    {project.links.map((l, i) => (
+                      <span key={l.url}>
+                        {(project.exhibitTitle || project.exhibit || i > 0) && '\n'}
+                        <a href={l.url} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                        </a>
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* 이미지: 아래쪽 꽉 채우고 좌우로 스크롤 */}
+            <div className="jh-detail__strip" key={project.slug} ref={stripRef}>
+              {detailImages.map((src, i) => (
+                <div className="jh-media" key={src}>
+                  <Media src={src} alt={`${project.title} ${i + 1}`} eager={i < 2} />
+                </div>
+              ))}
             </div>
           </>
         )}

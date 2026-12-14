@@ -78,6 +78,7 @@ html, body { background: var(--jh-bg); }
 @media (hover: hover) {
   .jh[data-view="home"] .jh-nav__line:hover > * { color: var(--jh-mute); }
   .jh:not([data-view="detail"]) .jh-nav__line > a:hover { color: var(--jh-fg); }
+  .jh:not([data-view="detail"]) .jh-nav__line > .jh-mail-wrap:hover { color: var(--jh-fg); }
 }
 
 
@@ -216,15 +217,11 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
 }
 
 /* ---------- 상세 ----------
-   목록(가운데 열)은 그대로 두고,
-   - 가운데 열 오른쪽 선 ~ 화면 오른쪽 끝: 작품 이미지 (따로 스크롤)
-   - 가운데 열 위: 제목·연도·매체·설명 (메뉴 줄부터)
+   반투명 흰 창 위에
+   - 맨 위 가운데: ( X ) 닫기
+   - 위쪽: 글 좌우 두 칸 (왼쪽 제목·연도·매체 / 오른쪽 설명·추가 설명)
+   - 아래쪽: 작품 이미지를 꽉 채워 좌우로 스크롤
 */
-.jh {
-  --jh-list-w: calc(2 * var(--jh-col) + var(--jh-g));          /* 그래픽 디자인 목록 폭 (2단) */
-  --jh-list-left: calc(var(--jh-vw) / 2 - var(--jh-list-w) / 2);
-  --jh-list-right: calc(var(--jh-vw) / 2 + var(--jh-list-w) / 2);
-}
 .jh { --jh-paper-alpha: .95; }   /* 흰 창 불투명도 — 낮출수록 뒤가 더 비침 */
 /* 목록·메뉴 위를 덮는 반투명 흰 창 (뒤는 비쳐 보이지만 스크롤·클릭은 잠김) */
 .jh-paper {
@@ -235,50 +232,69 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
   background: rgb(253 253 253 / var(--jh-paper-alpha));
   cursor: default;
 }
-.jh-detail { display: none; }
-.jh[data-view="detail"] .jh-paper,
-.jh[data-view="detail"] .jh-detail { display: block; }
-
-/* 작품 글: 가운데 열 위, 제목이 메뉴 줄에 */
-.jh-detail__text {
+.jh-detail {
+  display: none;
   position: fixed;
+  inset: 0;
   z-index: 30;
-  left: var(--jh-list-left);
-  top: var(--jh-nav-top);
-  width: var(--jh-list-w);
-  max-height: calc(100vh - var(--jh-nav-top) - var(--jh-m));  /* 길면 글 안에서만 스크롤 */
+  flex-direction: column;
+}
+.jh[data-view="detail"] .jh-paper { display: block; }
+.jh[data-view="detail"] .jh-detail { display: flex; }
+
+/* ( X ) 닫기 */
+.jh-close {
+  position: absolute;
+  top: var(--jh-m);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 글: 좌우 두 칸 (오른쪽 칸은 6단에서 시작) */
+.jh-detail__head {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--jh-g);
+  padding: calc(var(--jh-m) + 2 * var(--jh-lh)) var(--jh-m) var(--jh-lh);
+  max-height: 55vh;            /* 글이 아주 길면 글 영역 안에서만 스크롤 */
   overflow-y: auto;
   scrollbar-width: none;
 }
-.jh-detail__text::-webkit-scrollbar { display: none; }
-/* 목록으로 돌아가기 ← : 가운데 열 왼쪽 끝, 메뉴 ← 와 같은 줄 */
-.jh-detail__text .jh-back--static {
-  position: fixed;
-  left: var(--jh-list-left);
-  top: calc(var(--jh-nav-top) - var(--jh-lh));
-  bottom: auto;
-  z-index: 31;
-}
+.jh-detail__head::-webkit-scrollbar { display: none; }
+.jh-detail__col { min-width: 0; }
 
-/* 작품 이미지: 가운데 열 오른쪽 선부터 화면 끝까지, 따로 스크롤 */
-.jh-detail__scroll {
-  position: fixed;
-  z-index: 30;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  left: var(--jh-list-right);
-  overflow-y: auto;
+/* 이미지: 남은 높이를 꽉 채우고 좌우로 스크롤 */
+.jh-detail__strip {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior: contain;
 }
-.jh-detail__images {
-  width: 100%;
-  min-height: 100%;                       /* 이미지가 화면보다 짧으면 위아래 가운데 */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.jh-detail__strip .jh-media { flex: 0 0 auto; height: 100%; }
+.jh-detail__strip .jh-media:first-child { margin-left: auto; }   /* 이미지가 화면보다 좁으면 가운데 */
+.jh-detail__strip .jh-media:last-child { margin-right: auto; }
+.jh .jh-detail__strip .jh-media img,
+.jh .jh-detail__strip .jh-media video { height: 100%; width: auto; max-width: none; }
+
+/* ---------- 이메일 복사 표시 ---------- */
+.jh-mail-wrap { position: relative; }
+.jh-copied {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  padding: 0 .25em;
+  background: rgb(0 255 0);
+  color: #fff;
+  line-height: var(--jh-lh);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: jh-fade-in .2s var(--jh-ease) both;
 }
-.jh-media + .jh-media { margin-top: 0; }   /* 이미지 사이 간격 없음 */
 
 /* ---------- 화면 전환 (부드럽게) ----------
    --jh-fade : 전환 시간. 길수록 느긋하게 */
@@ -349,18 +365,9 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
   .jh-list .jh-w3 { width: calc((100vw - 2 * var(--jh-m)) * .7); }
   .jh-list .jh-w4, .jh-list .jh-w5, .jh-list .jh-w6 { width: calc(100vw - 2 * var(--jh-m)); }
 
-  /* 모바일: 상세는 화면 전체를 덮고 글 → 이미지 순서로 함께 스크롤 */
-  .jh[data-view="detail"] .jh-paper { display: block; position: fixed; inset: 0; z-index: 25; background: var(--jh-paper); }
-  .jh-detail { position: fixed; inset: 0; z-index: 30; overflow-y: auto; }
-  .jh-detail__text {
-    position: static;
-    width: auto;
-    max-height: none;
-    overflow: visible;
-    background: none;
-    margin: var(--jh-m) var(--jh-m) var(--jh-lh);
-  }
-  .jh-detail__text .jh-back--static { position: static; }
-  .jh-detail__scroll { position: static; overflow: visible; background: none; }
-  .jh-detail__images { margin: 0 var(--jh-m); width: auto; min-height: 0; display: block; }
+  /* 모바일 상세: 글은 한 칸으로 쌓고, 이미지는 높이 70%로 좌우 스크롤 */
+  .jh[data-view="detail"] .jh-paper { background: var(--jh-paper); }
+  .jh-detail { overflow-y: auto; }
+  .jh-detail__head { grid-template-columns: 1fr; max-height: none; overflow: visible; row-gap: var(--jh-lh); }
+  .jh-detail__strip { flex: 0 0 auto; height: 70vh; }
 }
