@@ -256,6 +256,46 @@ export function Site() {
   /* ---------- 상세 이미지 슬라이드: 이전/다음 ---------- */
   const [slide, setSlide] = useState(0)
   useEffect(() => setSlide(0), [index])
+  // 슬라이더 커서 색: 마우스 아래 이미지 밝기를 샘플링
+  const toneCache = useRef(new Map<string, { w: number; h: number; d: Uint8ClampedArray }>())
+  const onSliderMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const box = e.currentTarget
+    const track = stripRef.current
+    let tone = 'dark'
+    const img = track?.children[Math.round(track.scrollLeft / Math.max(1, track.clientWidth))]?.querySelector('img')
+    if (img && img.complete && img.naturalWidth) {
+      const r = img.getBoundingClientRect()
+      const s = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight)
+      const cw = img.naturalWidth * s, ch = img.naturalHeight * s
+      const fx = (e.clientX - (r.left + (r.width - cw) / 2)) / cw
+      const fy = (e.clientY - (r.top + (r.height - ch) / 2)) / ch
+      if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) {
+        let c = toneCache.current.get(img.currentSrc)
+        if (!c) {
+          try {
+            const w = 64, h = Math.max(1, Math.round((64 * img.naturalHeight) / img.naturalWidth))
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+            const ctx = cv.getContext('2d')!
+            ctx.drawImage(img, 0, 0, w, h)
+            c = { w, h, d: ctx.getImageData(0, 0, w, h).data }
+            toneCache.current.set(img.currentSrc, c)
+          } catch { c = undefined }
+        }
+        if (c) {
+          const cx = Math.round(fx * (c.w - 1)), cy = Math.round(fy * (c.h - 1))
+          let sum = 0, n = 0
+          for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) {
+            if (x < 0 || y < 0 || x >= c.w || y >= c.h) continue
+            const i = (y * c.w + x) * 4
+            sum += 0.2126 * c.d[i] + 0.7152 * c.d[i + 1] + 0.0722 * c.d[i + 2]; n++
+          }
+          if (n && sum / n > 110) tone = 'light'
+        }
+      }
+    }
+    if (box.dataset.tone !== tone) box.dataset.tone = tone
+  }, [])
+
   const goSlide = useCallback((d: number) => {
     const el = stripRef.current
     if (!el) return
@@ -475,7 +515,7 @@ export function Site() {
             </div>
 
             {/* 3–4단: 이미지 슬라이드 (마우스 올리면 ← → 버튼, 누르면 다음 이미지) */}
-            <div className="jh-slider" key={project.slug}>
+            <div className="jh-slider" key={project.slug} data-tone="dark" onMouseMove={onSliderMove}>
               <div
                 className="jh-slider__track"
                 ref={stripRef}
