@@ -323,10 +323,10 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
 .jh-slider__btn.is-next { right: 0; width: 50%; justify-content: flex-end; padding-right: var(--jh-m); }
 /* 화살표는 숨기고, 이미지 위에서는 마우스 커서가 ◀ ▶ 모양으로 */
 .jh {
-  --jh-cur-prev-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M4 10 L16 5 L16 15 Z' fill='black'/%3E%3C/svg%3E") 10 10, w-resize;
-  --jh-cur-next-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M16 10 L4 5 L4 15 Z' fill='black'/%3E%3C/svg%3E") 10 10, e-resize;
-  --jh-cur-prev-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M4 10 L16 5 L16 15 Z' fill='white'/%3E%3C/svg%3E") 10 10, w-resize;
-  --jh-cur-next-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M16 10 L4 5 L4 15 Z' fill='white'/%3E%3C/svg%3E") 10 10, e-resize;
+  --jh-cur-prev-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22' viewBox='0 0 34 22'%3E%3Cpath d='M2.5 11 L14 6.2 L14 15.8 Z' fill='black'/%3E%3Cpath d='M31.5 11 L20 6.2 L20 15.8 Z' fill='none' stroke='black' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 17 11, w-resize;
+  --jh-cur-next-black: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22' viewBox='0 0 34 22'%3E%3Cpath d='M31.5 11 L20 6.2 L20 15.8 Z' fill='black'/%3E%3Cpath d='M2.5 11 L14 6.2 L14 15.8 Z' fill='none' stroke='black' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 17 11, e-resize;
+  --jh-cur-prev-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22' viewBox='0 0 34 22'%3E%3Cpath d='M2.5 11 L14 6.2 L14 15.8 Z' fill='white'/%3E%3Cpath d='M31.5 11 L20 6.2 L20 15.8 Z' fill='none' stroke='white' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 17 11, w-resize;
+  --jh-cur-next-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22' viewBox='0 0 34 22'%3E%3Cpath d='M31.5 11 L20 6.2 L20 15.8 Z' fill='white'/%3E%3Cpath d='M2.5 11 L14 6.2 L14 15.8 Z' fill='none' stroke='white' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 17 11, e-resize;
 }
 /* 커서 색: 마우스 아래가 어두우면 흰색, 밝으면 검정 (JS가 data-tone 지정) */
 .jh-slider__btn.is-prev { cursor: var(--jh-cur-prev-white); }
