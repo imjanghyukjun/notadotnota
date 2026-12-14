@@ -427,9 +427,9 @@ export function Site() {
       <section className="jh-detail" aria-hidden={!project}>
         {project && (
           <>
-            {/* 닫기: 화면 위 가운데 */}
-            <a className="jh-close" href="#design" aria-label="닫기">
-              ( X )
+            {/* 목록으로 돌아가기 ← : 제목 바로 위 */}
+            <a className="jh-close" href="#design" aria-label="목록으로">
+              ←
             </a>
 
             {/* 1단: 제목(굵게) · 연도 */}

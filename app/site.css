@@ -242,13 +242,12 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
 .jh[data-view="detail"] .jh-paper { display: block; }
 .jh[data-view="detail"] .jh-detail { display: flex; }
 
-/* ( X ) 닫기 — 맨 위 가운데, 이미지 칸 바로 왼쪽에 붙여서 */
+/* ← 목록으로 — 제목 바로 위 줄 (제목 위치는 그대로) */
 .jh-close {
   position: absolute;
-  top: var(--jh-m);
-  left: calc(var(--jh-vw) / 2 - var(--jh-g) / 2);
-  transform: translateX(-100%);
-  white-space: nowrap;
+  top: calc(var(--jh-detail-top) - var(--jh-lh));
+  left: var(--jh-m);
+  line-height: var(--jh-lh);
   z-index: 3;
 }
 
@@ -431,7 +430,6 @@ html:has(.jh[data-view="detail"]), html:has(.jh[data-view="detail"]) body { back
   }
   .jh-detail__c1 { margin-top: var(--jh-detail-top); }
   .jh-slider { position: relative; left: auto; height: 70vh; }
-  .jh-close { left: 50%; transform: translateX(-50%); }
   .jh-slider__btn { display: none; }
   .jh-slider__count { opacity: 1; }
 }
